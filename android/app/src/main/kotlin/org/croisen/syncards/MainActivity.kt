@@ -1,4 +1,4 @@
-package com.example.grace
+package org.croisen.syncards
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:grace/pages/drill.dart';
-import 'package:grace/pages/drills/language_select.dart';
-import 'package:grace/pages/settings.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:grace/utils/route.dart';
+import 'package:syncards/pages/drill.dart';
+import 'package:syncards/pages/drills/language_select.dart';
+import 'package:syncards/pages/settings.dart';
+import 'package:syncards/utils/route.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,7 +20,7 @@ class _HomeScreen extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Grace')),
+      appBar: AppBar(title: const Text('SynCards')),
       body: (page == 0) ? DrillsScreen(key: _key) : const SettingsScreen(),
       floatingActionButton: (page == 0)
           ? FloatingActionButton(

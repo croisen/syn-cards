@@ -1,18 +1,18 @@
 use std::fmt::{Display, Formatter, Result};
 
-use crate::core::errors::kind::GraceErrorKind;
+use crate::core::errors::kind::SyncardsErrorKind;
 
 pub mod kind;
 
 #[derive(Default, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct GraceError {
-    pub kind: GraceErrorKind,
+pub struct SyncardsError {
+    pub kind: SyncardsErrorKind,
     pub line: usize,
     pub col: usize,
 }
 
-impl GraceError {
-    pub fn new(kind: GraceErrorKind, line: usize, col: usize) -> Self {
+impl SyncardsError {
+    pub fn new(kind: SyncardsErrorKind, line: usize, col: usize) -> Self {
         Self { kind, line, col }
     }
 
@@ -21,7 +21,7 @@ impl GraceError {
         line: usize,
         col: usize,
     ) -> Self {
-        Self::new(GraceErrorKind::SyntaxError(reason.into()), line, col)
+        Self::new(SyncardsErrorKind::SyntaxError(reason.into()), line, col)
     }
 
     pub fn close_to_expected_text(
@@ -31,7 +31,7 @@ impl GraceError {
         col: usize,
     ) -> Self {
         Self::new(
-            GraceErrorKind::CloseToExpectedText {
+            SyncardsErrorKind::CloseToExpectedText {
                 expected: expected.into(),
                 found: found.into(),
             },
@@ -47,7 +47,7 @@ impl GraceError {
         col: usize,
     ) -> Self {
         Self::new(
-            GraceErrorKind::ExpectedToken {
+            SyncardsErrorKind::ExpectedToken {
                 expected: expected.into(),
                 found: found.into(),
             },
@@ -63,7 +63,7 @@ impl GraceError {
         col: usize,
     ) -> Self {
         Self::new(
-            GraceErrorKind::ExpectedText {
+            SyncardsErrorKind::ExpectedText {
                 expected: expected.into(),
                 found: found.into(),
             },
@@ -77,11 +77,11 @@ impl GraceError {
         line: usize,
         col: usize,
     ) -> Self {
-        Self::new(GraceErrorKind::ReservedKeyword(keyword.into()), line, col)
+        Self::new(SyncardsErrorKind::ReservedKeyword(keyword.into()), line, col)
     }
 
     pub fn trailing_comma(line: usize, col: usize) -> Self {
-        Self::new(GraceErrorKind::TrailingComma, line, col)
+        Self::new(SyncardsErrorKind::TrailingComma, line, col)
     }
 
     pub fn unexpected_token(
@@ -89,11 +89,11 @@ impl GraceError {
         line: usize,
         col: usize,
     ) -> Self {
-        Self::new(GraceErrorKind::UnexpectedToken(token.into()), line, col)
+        Self::new(SyncardsErrorKind::UnexpectedToken(token.into()), line, col)
     }
 
     pub fn unexpected_eof(line: usize, col: usize) -> Self {
-        Self::new(GraceErrorKind::UnexpectedEOF, line, col)
+        Self::new(SyncardsErrorKind::UnexpectedEOF, line, col)
     }
 
     pub fn unmatched_token_pair(
@@ -101,15 +101,19 @@ impl GraceError {
         line: usize,
         col: usize,
     ) -> Self {
-        Self::new(GraceErrorKind::UnmatchedTokenPair(token.into()), line, col)
+        Self::new(
+            SyncardsErrorKind::UnmatchedTokenPair(token.into()),
+            line,
+            col,
+        )
     }
 
     pub fn custom(reason: impl Into<String>, line: usize, col: usize) -> Self {
-        Self::new(GraceErrorKind::Custom(reason.into()), line, col)
+        Self::new(SyncardsErrorKind::Custom(reason.into()), line, col)
     }
 }
 
-impl Display for GraceError {
+impl Display for SyncardsError {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         write!(f, "[{}:{}] {}", self.line, self.col, self.kind)
     }

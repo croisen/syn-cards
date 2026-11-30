@@ -9,14 +9,14 @@ import 'package:flutter_highlight/themes/solarized-dark.dart';
 import 'package:flutter_highlight/themes/solarized-light.dart';
 import 'package:flutter_highlight/themes/tomorrow-night.dart';
 import 'package:flutter_highlight/themes/tomorrow.dart';
-import 'package:grace/rust/api.dart';
-import 'package:grace/rust/api/diagnostics.dart';
-import 'package:grace/utils/colors/mod.dart';
-import 'package:grace/utils/settings.dart';
 import 'package:highlight/languages/java.dart';
 import 'package:highlight/languages/rust.dart';
 import 'package:highlight/languages/sql.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:syncards/rust/api.dart';
+import 'package:syncards/rust/api/diagnostics.dart';
+import 'package:syncards/utils/colors/mod.dart';
+import 'package:syncards/utils/settings.dart';
 
 import 'package:flutter/material.dart' as sdk;
 import 'package:flutter_localizations/flutter_localizations.dart' as sdk_l10n;
@@ -50,7 +50,7 @@ class _CodeViewScreen extends State<CodeViewScreen> {
     c1 = CodeController(
       text: widget.code,
       readOnly: true,
-      analyzer: GraceAnalyzer(d: widget.d),
+      analyzer: SyncardsAnalyzer(d: widget.d),
       language: switch (widget.lang) {
         .rust => rust,
         .java => java,
@@ -65,7 +65,7 @@ class _CodeViewScreen extends State<CodeViewScreen> {
     super.dispose();
   }
 
-  Map<String, TextStyle> _theme(GraceAppTheme t) {
+  Map<String, TextStyle> _theme(SyncardsAppTheme t) {
     final b = t.mode_();
     return switch (t.theme) {
       // aww no catpuccin
@@ -86,7 +86,7 @@ class _CodeViewScreen extends State<CodeViewScreen> {
   Widget build(BuildContext context) {
     final p = Provider.of<Settings>(context);
     final b = MediaQuery.platformBrightnessOf(context);
-    final t = GraceAppTheme(s: p, platformMode: b);
+    final t = SyncardsAppTheme(s: p, platformMode: b);
 
     c1.analyzeCode();
 
@@ -110,8 +110,8 @@ class _CodeViewScreen extends State<CodeViewScreen> {
   }
 }
 
-class GraceAnalyzer extends AbstractAnalyzer {
-  const GraceAnalyzer({required this.d});
+class SyncardsAnalyzer extends AbstractAnalyzer {
+  const SyncardsAnalyzer({required this.d});
   final List<Diagnostic> d;
 
   @override

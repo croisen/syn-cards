@@ -1,12 +1,12 @@
 use logos::{Lexer, Logos, skip};
 
-use crate::core::errors::kind::GraceErrorKind;
+use crate::core::errors::kind::SyncardsErrorKind;
 use crate::core::lexers::{LexerExtras, Token};
 
 pub type SQLToken<'a> = Token<'a, SQLTokenKind>;
 
 #[derive(Default, Debug, Clone, PartialEq, Logos)]
-#[logos(error = GraceErrorKind, extras = LexerExtras)]
+#[logos(error = SyncardsErrorKind, extras = LexerExtras)]
 #[rustfmt::skip]
 pub enum SQLTokenKind {
     #[regex("(?i:ADD)")]        // constraint
@@ -143,11 +143,11 @@ pub enum SQLTokenKind {
     Whitespace,
 }
 
-fn not_string<'a, T>(_: &mut Lexer<'a, T>) -> Result<(), GraceErrorKind>
+fn not_string<'a, T>(_: &mut Lexer<'a, T>) -> Result<(), SyncardsErrorKind>
 where
-    T: Logos<'a, Source = str, Error = GraceErrorKind, Extras = LexerExtras>,
+    T: Logos<'a, Source = str, Error = SyncardsErrorKind, Extras = LexerExtras>,
 {
-    Err(GraceErrorKind::SyntaxError(format!(
+    Err(SyncardsErrorKind::SyntaxError(format!(
         "Strings made with double quotes aren't actually treated as strings, use single quotes instead",
     )))
 }

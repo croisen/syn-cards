@@ -1,4 +1,4 @@
-import 'package:grace/utils/colors/mod.dart';
+import 'package:syncards/utils/colors/mod.dart';
 import 'package:material_ui/material_ui.dart';
 
 // https://catppuccin.com/palette/
@@ -23,7 +23,7 @@ final baseLight = Color(0xffeff1f5);
 final surfaceLight = Color(0xffccd0da);
 final onSurfaceLight = Color(0xff4f4f8d);
 
-Color color(Brightness mode, GraceColor color) {
+Color color(Brightness mode, SyncardsColor color) {
   return switch (color) {
     .red => (mode == .dark) ? redDark : redLight,
     .yellow => (mode == .dark) ? yellowDark : yellowLight,
@@ -33,7 +33,7 @@ Color color(Brightness mode, GraceColor color) {
   };
 }
 
-ColorScheme scheme(Brightness mode, GraceColor color2) {
+ColorScheme scheme(Brightness mode, SyncardsColor color2) {
   final c = color(mode, color2);
   return ColorScheme.fromSeed(
     brightness: mode,

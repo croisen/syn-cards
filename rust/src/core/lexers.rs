@@ -3,8 +3,8 @@ use std::fmt::Debug;
 
 use logos::{Lexer, Logos};
 
-use crate::core::errors::GraceError;
-use crate::core::errors::kind::GraceErrorKind;
+use crate::core::errors::SyncardsError;
+use crate::core::errors::kind::SyncardsErrorKind;
 
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LexerExtras {
@@ -15,7 +15,7 @@ pub struct LexerExtras {
 #[derive(Default, Debug, Clone, PartialEq)]
 pub struct Token<'a, TK>
 where
-    TK: Logos<'a, Source = str, Error = GraceErrorKind, Extras = LexerExtras>
+    TK: Logos<'a, Source = str, Error = SyncardsErrorKind, Extras = LexerExtras>
         + Default
         + Clone
         + PartialEq
@@ -29,7 +29,7 @@ where
 
 impl<'a, TK> Token<'a, TK>
 where
-    TK: Logos<'a, Source = str, Error = GraceErrorKind, Extras = LexerExtras>
+    TK: Logos<'a, Source = str, Error = SyncardsErrorKind, Extras = LexerExtras>
         + Default
         + Clone
         + PartialEq
@@ -39,7 +39,7 @@ where
         Self { kind, text, line: extras.line, col: extras.col }
     }
 
-    pub fn tokenize(source: &'a str) -> (Vec<Self>, Vec<GraceError>) {
+    pub fn tokenize(source: &'a str) -> (Vec<Self>, Vec<SyncardsError>) {
         let mut lexer = TK::lexer(source);
         lexer.extras = LexerExtras { line: 1, col: 0 };
         let mut tokens = vec![];
@@ -83,15 +83,17 @@ where
                         _ => {}
                     };
                 }
-                Err(kind) => {
-                    errors.push(GraceError::new(kind, extras.line, extras.col))
-                }
+                Err(kind) => errors.push(SyncardsError::new(
+                    kind,
+                    extras.line,
+                    extras.col,
+                )),
             }
         }
 
         for token in pairs {
             let (text, line, col) = (token.text, token.line, token.col);
-            errors.push(GraceError::unmatched_token_pair(text, line, col));
+            errors.push(SyncardsError::unmatched_token_pair(text, line, col));
         }
 
         (tokens, errors)
@@ -100,12 +102,12 @@ where
 
 pub fn reserved_keyword<'a, T>(
     lex: &mut Lexer<'a, T>,
-) -> Result<(), GraceErrorKind>
+) -> Result<(), SyncardsErrorKind>
 where
-    T: Logos<'a, Source = str, Error = GraceErrorKind, Extras = LexerExtras>,
+    T: Logos<'a, Source = str, Error = SyncardsErrorKind, Extras = LexerExtras>,
 {
     let text = lex.slice();
-    Err(GraceErrorKind::ReservedKeyword(format!(
+    Err(SyncardsErrorKind::ReservedKeyword(format!(
         "{text} is a reserved keyword that is not used in the language yet",
     )))
 }

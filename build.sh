@@ -33,17 +33,17 @@ case "${1:-}" in
             chmod +x "${SCRIPT_PATH}/built/appimagetool-x86_64.AppImage"
         fi
 
-        if [ -d "${SCRIPT_PATH}/built/grace.AppDir" ]; then
-            rm -rf "${SCRIPT_PATH}/built/grace.AppDir"
+        if [ -d "${SCRIPT_PATH}/built/syncards.AppDir" ]; then
+            rm -rf "${SCRIPT_PATH}/built/syncards.AppDir"
         fi
 
-        cp -r "${SCRIPT_PATH}/build/linux/x64/release/bundle" "${SCRIPT_PATH}/built/grace.AppDir"
-        cp "${SCRIPT_PATH}/assets/AppRun" "${SCRIPT_PATH}/built/grace.AppDir"
-        cp "${SCRIPT_PATH}/assets/Grace.desktop" "${SCRIPT_PATH}/built/grace.AppDir"
-        cp "${SCRIPT_PATH}/assets/icons/icon.png" "${SCRIPT_PATH}/built/grace.AppDir"
+        cp -r "${SCRIPT_PATH}/build/linux/x64/release/bundle" "${SCRIPT_PATH}/built/syncards.AppDir"
+        cp "${SCRIPT_PATH}/assets/AppRun" "${SCRIPT_PATH}/built/syncards.AppDir"
+        cp "${SCRIPT_PATH}/assets/SynCards.desktop" "${SCRIPT_PATH}/built/syncards.AppDir"
+        cp "${SCRIPT_PATH}/assets/icons/icon.png" "${SCRIPT_PATH}/built/syncards.AppDir"
         "${SCRIPT_PATH}/built/appimagetool-x86_64.AppImage" \
-            "${SCRIPT_PATH}/built/grace.AppDir" \
-            "${SCRIPT_PATH}/built/Grace.AppImage"
+            "${SCRIPT_PATH}/built/syncards.AppDir" \
+            "${SCRIPT_PATH}/built/SynCards.AppImage"
         ;;
     "web")
         "${SCRIPT}" icon
@@ -54,7 +54,7 @@ case "${1:-}" in
             --release \
             --verbose \
             --wasm \
-            --base-href "/grace/"
+            --base-href "/syn-cards/"
 
         cp -rf ${SCRIPT_PATH}/build/web ${SCRIPT_PATH}/docs
         rm ${SCRIPT_PATH}/docs/.gitignore
@@ -88,7 +88,7 @@ case "${1:-}" in
         rm -r "${SCRIPT_PATH}"/lib/rust/
         ;;
     "deldb")
-        rm -v "$HOME/.local/share/com.croisen.cvsu.exam_checker/exam_checker.db"
+        rm -v "$HOME/.local/share/org.croisen.syncards/syncards.db"
         ;;
     "icon")
         if [ "${SCRIPT_PATH}"/assets/icons/icon.png -nt "${SCRIPT_PATH}"/assets/icons/icon-old.png ]
@@ -153,17 +153,17 @@ case "${1:-}" in
         ;;
     "run-rust")
         pushd "${SCRIPT_PATH}"/rust
-        cargo run --release --bin rust-lib-grace
+        cargo run --release --bin rust-lib-syncards
         popd
         ;;
     "run-rustr")
         pushd "${SCRIPT_PATH}"/rust
-        cargo run --release -Z build-std=core,alloc,std,panic_abort --bin rust-lib-grace
+        cargo run --release -Z build-std=core,alloc,std,panic_abort --bin rust-lib-syncards
         popd
         ;;
     "run-rustd")
         pushd "${SCRIPT_PATH}"/rust
-        RUST_BACKTRACE=1 cargo run -Z build-std=core,alloc,std,panic_abort --bin rust-lib-grace
+        RUST_BACKTRACE=1 cargo run -Z build-std=core,alloc,std,panic_abort --bin rust-lib-syncards
         popd
         ;;
     *)

@@ -11,20 +11,20 @@ import 'package:flutter_highlight/themes/solarized-dark.dart';
 import 'package:flutter_highlight/themes/solarized-light.dart';
 import 'package:flutter_highlight/themes/tomorrow-night.dart';
 import 'package:flutter_highlight/themes/tomorrow.dart';
-import 'package:grace/pages/drills/drill_eval.dart';
-import 'package:grace/rust/api.dart';
-import 'package:grace/rust/api/java.dart';
-import 'package:grace/rust/api/rust.dart';
-import 'package:grace/rust/api/sql.dart';
-import 'package:grace/utils/colors/mod.dart';
-import 'package:grace/utils/database/mod.dart';
-import 'package:grace/utils/route.dart';
-import 'package:grace/utils/settings.dart';
 import 'package:highlight/languages/java.dart';
 import 'package:highlight/languages/rust.dart';
 import 'package:highlight/languages/sql.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:syncards/pages/drills/drill_eval.dart';
+import 'package:syncards/rust/api.dart';
+import 'package:syncards/rust/api/java.dart';
+import 'package:syncards/rust/api/rust.dart';
+import 'package:syncards/rust/api/sql.dart';
+import 'package:syncards/utils/colors/mod.dart';
+import 'package:syncards/utils/database/mod.dart';
+import 'package:syncards/utils/route.dart';
+import 'package:syncards/utils/settings.dart';
 
 import 'package:flutter/material.dart' as sdk;
 import 'package:flutter_localizations/flutter_localizations.dart' as sdk_l10n;
@@ -83,6 +83,7 @@ class _DrillScreen extends State<DrillScreen> {
       }
     } else {
       finished = true;
+      concept = "Finished";
     }
 
     controller = CodeController(
@@ -105,7 +106,7 @@ class _DrillScreen extends State<DrillScreen> {
     super.dispose();
   }
 
-  Map<String, TextStyle> _theme(GraceAppTheme t) {
+  Map<String, TextStyle> _theme(SyncardsAppTheme t) {
     final b = t.mode_();
     return switch (t.theme) {
       // aww no catpuccin
@@ -133,7 +134,7 @@ class _DrillScreen extends State<DrillScreen> {
   Widget editor(BuildContext context) {
     final p = Provider.of<Settings>(context, listen: true);
     final b = MediaQuery.platformBrightnessOf(context);
-    final t = GraceAppTheme(s: p, platformMode: b);
+    final t = SyncardsAppTheme(s: p, platformMode: b);
     final theme = Theme.of(context);
 
     return sdk.Material(
@@ -267,6 +268,9 @@ class _DrillScreen extends State<DrillScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    widget.col.sortByRetrieve();
+    final mostDue = widget.col.collection.firstOrNull;
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && !wasReplaced) {
@@ -279,7 +283,26 @@ class _DrillScreen extends State<DrillScreen> {
           onPressed: _toggleConditions,
           child: Icon(Icons.priority_high),
         ),
-        body: finished ? Text('Finished') : editor(context),
+        body: finished
+            ? Center(
+                child: Column(
+                  crossAxisAlignment: .center,
+                  mainAxisAlignment: .center,
+                  children: [
+                    Text(
+                      "All due drills has been finished",
+                      style: theme.textTheme.headlineLarge,
+                    ),
+
+                    if (mostDue != null)
+                      Text(
+                        'Next Drill Is ${mostDue.dueDateStr()}',
+                        style: theme.textTheme.titleLarge,
+                      ),
+                  ],
+                ),
+              )
+            : editor(context),
       ),
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:grace/pages/root.dart';
-import 'package:grace/rust/frb_generated.dart';
-import 'package:grace/utils/settings.dart';
+import 'package:syncards/pages/root.dart';
+import 'package:syncards/rust/frb_generated.dart';
+import 'package:syncards/utils/settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -15,16 +15,16 @@ Future<void> main() async {
 
   if (!kIsWeb) {
     final dir = await getApplicationSupportDirectory();
-    await databaseFactory.setDatabasesPath(join(dir.path, 'grace.db'));
+    await databaseFactory.setDatabasesPath(join(dir.path, 'syncards.db'));
   } else {
     databaseFactory = databaseFactoryFfiWeb;
-    await databaseFactory.setDatabasesPath('grace.db');
+    await databaseFactory.setDatabasesPath('syncards.db');
   }
 
   final settings = Settings();
   await settings.init();
 
   runApp(
-    ChangeNotifierProvider(create: (a) => settings, child: const GraceApp()),
+    ChangeNotifierProvider(create: (a) => settings, child: const SyncardsApp()),
   );
 }

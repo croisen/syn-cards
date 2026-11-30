@@ -3,7 +3,7 @@ use std::ops::Deref;
 
 use logos::Logos;
 
-use crate::core::errors::kind::GraceErrorKind;
+use crate::core::errors::kind::SyncardsErrorKind;
 use crate::core::lexers::{LexerExtras, Token};
 use crate::core::parser::state::ParserState;
 
@@ -30,7 +30,7 @@ impl Deref for Token2 {
 
 impl<'a, TK> From<&Token<'a, TK>> for Token2
 where
-    TK: Logos<'a, Source = str, Error = GraceErrorKind, Extras = LexerExtras>
+    TK: Logos<'a, Source = str, Error = SyncardsErrorKind, Extras = LexerExtras>
         + Default
         + Clone
         + PartialEq
@@ -75,7 +75,7 @@ where
     Self: Sized,
 {
     type Root;
-    type TokenKind: Logos<'a, Source = str, Error = GraceErrorKind, Extras = LexerExtras>
+    type TokenKind: Logos<'a, Source = str, Error = SyncardsErrorKind, Extras = LexerExtras>
         + Default
         + Clone
         + PartialEq
@@ -118,7 +118,7 @@ pub fn parse_expr<'a, L>(
 ) -> Option<L>
 where
     L: PrattLanguage<'a>,
-    L::TokenKind: Logos<'a, Source = str, Error = GraceErrorKind, Extras = LexerExtras>
+    L::TokenKind: Logos<'a, Source = str, Error = SyncardsErrorKind, Extras = LexerExtras>
         + Default
         + Clone
         + PartialEq
@@ -179,7 +179,7 @@ fn parse_initial<'a, L>(
 ) -> Option<L>
 where
     L: PrattLanguage<'a>,
-    L::TokenKind: Logos<'a, Source = str, Error = GraceErrorKind, Extras = LexerExtras>
+    L::TokenKind: Logos<'a, Source = str, Error = SyncardsErrorKind, Extras = LexerExtras>
         + Default
         + Clone
         + PartialEq

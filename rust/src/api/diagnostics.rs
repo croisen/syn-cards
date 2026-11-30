@@ -3,7 +3,7 @@ use std::slice::Iter;
 use std::vec::IntoIter;
 
 use crate::api::grade::Grade;
-use crate::core::errors::GraceError;
+use crate::core::errors::SyncardsError;
 
 #[derive(Debug, Clone)]
 pub struct Diagnostic {
@@ -41,7 +41,7 @@ pub struct Diagnostics {
 
 impl Diagnostics {
     #[flutter_rust_bridge::frb(ignore)]
-    pub fn new(e: Vec<GraceError>) -> Self {
+    pub fn new(e: Vec<SyncardsError>) -> Self {
         Self {
             d: e.into_iter()
                 .map(|e| {

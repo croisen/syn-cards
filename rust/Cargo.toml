@@ -1,5 +1,5 @@
 [package]
-name = "rust_lib_grace"
+name = "rust_lib_syncards"
 version = "1.0.0"
 edition = "2024"
 
@@ -7,7 +7,7 @@ edition = "2024"
 crate-type = ["cdylib", "staticlib"]
 
 [[bin]]
-name = "rust-lib-grace"
+name = "rust-lib-syncards"
 path = "src/main.rs"
 
 [dependencies]

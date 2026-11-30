@@ -1,4 +1,5 @@
 use crate::api::diagnostics::Diagnostics;
+use crate::api::grade::Grade;
 use crate::api::sql::SqlConcept;
 use crate::core::edit::{close_enough, edit_distance_sen};
 use crate::core::parser::pratt::Token2;
@@ -59,9 +60,10 @@ pub fn sql_check(
 
     let user = SQLAst::new(user_code);
     let mut diagnostics = Diagnostics::new(user.errors);
-    if !diagnostics.is_empty() {
+    if diagnostics.grade() <= Grade::Hard {
         return diagnostics;
     }
+
     let (Some(expected), Some(actual)) =
         (generated.root.first(), user.root.first())
     else {

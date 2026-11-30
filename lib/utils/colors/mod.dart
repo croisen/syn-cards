@@ -1,14 +1,14 @@
-import 'package:grace/utils/colors/catupuccin.dart' as catpuccin;
-import 'package:grace/utils/colors/dracula.dart' as dracula;
-import 'package:grace/utils/colors/gruvbox.dart' as gruvbox;
-import 'package:grace/utils/colors/nord.dart' as nord;
-import 'package:grace/utils/colors/one_dark.dart' as one_dark;
-import 'package:grace/utils/colors/solarized.dart' as solarized;
-import 'package:grace/utils/colors/tokyo_night.dart' as tokyo_night;
-import 'package:grace/utils/settings.dart';
+import 'package:syncards/utils/colors/catupuccin.dart' as catpuccin;
+import 'package:syncards/utils/colors/dracula.dart' as dracula;
+import 'package:syncards/utils/colors/gruvbox.dart' as gruvbox;
+import 'package:syncards/utils/colors/nord.dart' as nord;
+import 'package:syncards/utils/colors/one_dark.dart' as one_dark;
+import 'package:syncards/utils/colors/solarized.dart' as solarized;
+import 'package:syncards/utils/colors/tokyo_night.dart' as tokyo_night;
+import 'package:syncards/utils/settings.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum GraceTheme {
+enum SyncardsTheme {
   catpuccin,
   dracula,
   gruvbox,
@@ -18,16 +18,16 @@ enum GraceTheme {
   tokyonight,
 }
 
-enum GraceColor { red, yellow, green, blue, violet }
+enum SyncardsColor { red, yellow, green, blue, violet }
 
-class GraceAppTheme {
+class SyncardsAppTheme {
   final ThemeMode appMode;
   final Brightness platformMode;
-  final GraceTheme theme;
-  final GraceColor color;
+  final SyncardsTheme theme;
+  final SyncardsColor color;
   final Settings s;
 
-  GraceAppTheme({required this.s, required this.platformMode})
+  SyncardsAppTheme({required this.s, required this.platformMode})
     : appMode = s.mode,
       theme = s.theme,
       color = s.color;
@@ -42,7 +42,7 @@ class GraceAppTheme {
     return _theme(scheme, .dark);
   }
 
-  Color color_(GraceColor color) {
+  Color color_(SyncardsColor color) {
     final m = mode_();
 
     return switch (theme) {

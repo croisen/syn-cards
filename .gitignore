@@ -1,12 +1,15 @@
 /.cache/
 /.dart_tool/
 /.flutter-plugins-dependencies
+/.idea/
 /build/
 /built/
+/debug_info/
 /lib/rust/
 /lib/utils/licenses.g.dart
 /logs/
 /page/
+/release.jks
 /rust/target/
 /rust/src/frb_generated.rs
 *.AppImage

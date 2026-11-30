@@ -1,7 +1,7 @@
 use std::fmt::{Display, Formatter, Result};
 use std::ops::Sub;
 
-use crate::core::errors::kind::GraceErrorKind;
+use crate::core::errors::kind::SyncardsErrorKind;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Grade {
@@ -26,20 +26,20 @@ impl Sub<usize> for Grade {
     }
 }
 
-impl From<&GraceErrorKind> for Grade {
-    fn from(value: &GraceErrorKind) -> Self {
+impl From<&SyncardsErrorKind> for Grade {
+    fn from(value: &SyncardsErrorKind) -> Self {
         match value {
-            GraceErrorKind::SyntaxError { .. } => Self::Again,
-            GraceErrorKind::CloseToExpectedText { .. } => Self::Good,
-            GraceErrorKind::ExpectedToken { .. } => Self::Good,
-            GraceErrorKind::ExpectedText { .. } => Self::Good,
-            GraceErrorKind::ReservedKeyword(_) => Self::Hard,
-            GraceErrorKind::TrailingComma => Self::Good,
-            GraceErrorKind::UnexpectedToken { .. } => Self::Hard,
-            GraceErrorKind::UnexpectedEOF => Self::Hard,
-            GraceErrorKind::UnmatchedTokenPair(_) => Self::Hard,
-            GraceErrorKind::Custom(_) => Self::Again,
-            GraceErrorKind::Unknown => Self::Again,
+            SyncardsErrorKind::SyntaxError { .. } => Self::Again,
+            SyncardsErrorKind::CloseToExpectedText { .. } => Self::Good,
+            SyncardsErrorKind::ExpectedToken { .. } => Self::Hard,
+            SyncardsErrorKind::ExpectedText { .. } => Self::Hard,
+            SyncardsErrorKind::ReservedKeyword(_) => Self::Hard,
+            SyncardsErrorKind::TrailingComma => Self::Good,
+            SyncardsErrorKind::UnexpectedToken { .. } => Self::Hard,
+            SyncardsErrorKind::UnexpectedEOF => Self::Hard,
+            SyncardsErrorKind::UnmatchedTokenPair(_) => Self::Hard,
+            SyncardsErrorKind::Custom(_) => Self::Again,
+            SyncardsErrorKind::Unknown => Self::Again,
         }
     }
 }

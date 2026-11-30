@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:grace/pages/drills/drill.dart';
-import 'package:grace/rust/api.dart';
-import 'package:grace/utils/colors/mod.dart';
-import 'package:grace/utils/database/mod.dart';
-import 'package:grace/utils/route.dart';
-import 'package:grace/utils/settings.dart';
+import 'package:syncards/pages/drills/drill.dart';
+import 'package:syncards/rust/api.dart';
+import 'package:syncards/utils/colors/mod.dart';
+import 'package:syncards/utils/database/mod.dart';
+import 'package:syncards/utils/route.dart';
+import 'package:syncards/utils/settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sprintf/sprintf.dart';
@@ -20,12 +20,12 @@ class DrillCard extends StatelessWidget {
     final theme = Theme.of(context);
     final p = Provider.of<Settings>(context, listen: true);
     final b = MediaQuery.platformBrightnessOf(context);
-    final t = GraceAppTheme(s: p, platformMode: b);
+    final t = SyncardsAppTheme(s: p, platformMode: b);
     final now = localNow();
 
     col.sortByRetrieve();
     final mostDue = col.collection.reversed.firstOrNull;
-    double retrieve = mostDue?.retrievability(now: now) ?? 0 * 100;
+    double retrieve = (mostDue?.retrievability(now: now) ?? 0) * 100;
     Color color;
     if (retrieve > 90) {
       color = t.color_(.blue);

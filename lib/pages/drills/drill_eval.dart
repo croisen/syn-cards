@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:grace/pages/drills/code_view.dart';
-import 'package:grace/pages/drills/drill.dart';
-import 'package:grace/rust/api.dart';
-import 'package:grace/rust/api/diagnostics.dart';
-import 'package:grace/rust/api/grade.dart';
-import 'package:grace/rust/api/java.dart';
-import 'package:grace/rust/api/rust.dart';
-import 'package:grace/rust/api/sql.dart';
-import 'package:grace/utils/colors/mod.dart';
-import 'package:grace/utils/database/mod.dart';
-import 'package:grace/utils/route.dart';
-import 'package:grace/utils/settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:syncards/pages/drills/code_view.dart';
+import 'package:syncards/pages/drills/drill.dart';
+import 'package:syncards/rust/api.dart';
+import 'package:syncards/rust/api/diagnostics.dart';
+import 'package:syncards/rust/api/grade.dart';
+import 'package:syncards/rust/api/java.dart';
+import 'package:syncards/rust/api/rust.dart';
+import 'package:syncards/rust/api/sql.dart';
+import 'package:syncards/utils/colors/mod.dart';
+import 'package:syncards/utils/database/mod.dart';
+import 'package:syncards/utils/route.dart';
+import 'package:syncards/utils/settings.dart';
 
 class DrillEval extends StatefulWidget {
   const DrillEval({
@@ -77,7 +77,7 @@ class _DrillEval extends State<DrillEval> {
   Widget build(BuildContext context) {
     final p = Provider.of<Settings>(context);
     final b = MediaQuery.platformBrightnessOf(context);
-    final t = GraceAppTheme(s: p, platformMode: b);
+    final t = SyncardsAppTheme(s: p, platformMode: b);
     final theme = Theme.of(context);
 
     final color = switch (grade) {

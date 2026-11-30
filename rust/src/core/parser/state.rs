@@ -3,13 +3,13 @@ use std::fmt::Debug;
 use logos::Logos;
 
 use crate::core::edit::{close_enough, edit_distance_ins, edit_distance_sen};
-use crate::core::errors::GraceError;
-use crate::core::errors::kind::GraceErrorKind;
+use crate::core::errors::SyncardsError;
+use crate::core::errors::kind::SyncardsErrorKind;
 use crate::core::lexers::{LexerExtras, Token};
 
 pub struct ParserState<'a, TK, L>
 where
-    TK: Logos<'a, Source = str, Error = GraceErrorKind, Extras = LexerExtras>
+    TK: Logos<'a, Source = str, Error = SyncardsErrorKind, Extras = LexerExtras>
         + Default
         + Clone
         + PartialEq
@@ -18,12 +18,12 @@ where
     pub tokens: Vec<Token<'a, TK>>,
     pub index: usize,
     pub root: Vec<L>,
-    pub errors: Vec<GraceError>,
+    pub errors: Vec<SyncardsError>,
 }
 
 impl<'a, TK, L> ParserState<'a, TK, L>
 where
-    TK: Logos<'a, Source = str, Error = GraceErrorKind, Extras = LexerExtras>
+    TK: Logos<'a, Source = str, Error = SyncardsErrorKind, Extras = LexerExtras>
         + Default
         + Clone
         + PartialEq
@@ -48,15 +48,6 @@ where
 
     pub fn get_token(&mut self) -> Option<&Token<'a, TK>> {
         let Some(token) = self.token_current() else {
-            self.record_unexpected_eof();
-            return None;
-        };
-
-        Some(token)
-    }
-
-    pub fn get_token_at(&mut self, offset: isize) -> Option<&Token<'a, TK>> {
-        let Some(token) = self.token_peek_at(offset) else {
             self.record_unexpected_eof();
             return None;
         };
@@ -273,13 +264,13 @@ where
     pub fn record_syntax_error(&mut self, reason: impl Into<String>) {
         let Some(token) = &self.token_current() else { return };
         let (line, col) = (token.line, token.col);
-        self.errors.push(GraceError::syntax_error(reason, line, col));
+        self.errors.push(SyncardsError::syntax_error(reason, line, col));
     }
 
     pub fn record_close_enough(&mut self, text: impl Into<String>) {
         let Some(token) = &self.token_current() else { return };
         let (line, col) = (token.line, token.col);
-        self.errors.push(GraceError::close_to_expected_text(
+        self.errors.push(SyncardsError::close_to_expected_text(
             text, token.text, line, col,
         ));
     }
@@ -287,7 +278,7 @@ where
     pub fn record_expected_token(&mut self, text: impl Into<String>) {
         let Some(token) = &self.token_current() else { return };
         let (line, col) = (token.line, token.col);
-        self.errors.push(GraceError::expected_token(
+        self.errors.push(SyncardsError::expected_token(
             text,
             format!("{:?}", token.kind),
             line,
@@ -299,46 +290,47 @@ where
         let Some(token) = &self.token_current() else { return };
         let (line, col) = (token.line, token.col);
         self.errors
-            .push(GraceError::expected_text(text, token.text, line, col));
+            .push(SyncardsError::expected_text(text, token.text, line, col));
     }
 
     // not really used since the lexer takes care of it
     // pub fn record_reserved_keyword(&mut self, reason: impl Into<String>) {
     //     let Some(token) = &self.token_current() else { return };
     //     let (line, col) = (token.line, token.col);
-    //     self.errors.push(GraceError::reserved_keyword(reason, line, col));
+    //     self.errors.push(SyncardsError::reserved_keyword(reason, line, col));
     // }
 
     pub fn record_trailing_comma(&mut self) {
         let Some(token) = &self.token_current() else { return };
         let (line, col) = (token.line, token.col);
-        self.errors.push(GraceError::trailing_comma(line, col));
+        self.errors.push(SyncardsError::trailing_comma(line, col));
     }
 
     pub fn record_unexpected_token(&mut self) {
         let Some(token) = &self.token_current() else { return };
         let (line, col) = (token.line, token.col);
-        self.errors.push(GraceError::unexpected_token(token.text, line, col));
+        self.errors
+            .push(SyncardsError::unexpected_token(token.text, line, col));
     }
 
     pub fn record_unexpected_eof(&mut self) {
         let t = Token::new(TK::default(), "", LexerExtras { line: 1, col: 0 });
         let token = self.tokens.last().unwrap_or(&t);
         let (line, col) = (token.line, token.col + token.text.len());
-        self.errors.push(GraceError::unexpected_eof(line, col));
+        self.errors.push(SyncardsError::unexpected_eof(line, col));
     }
 
     // same as reserved_keyword
     // pub fn record_unmatched_token_pair(&mut self, reason: impl Into<String>) {
     //     let Some(token) = &self.token_current() else { return };
     //     let (line, col) = (token.line, token.col);
-    //     self.errors.push(GraceError::unmatched_token_pair(reason, line, col));
+    //     self.errors.push(SyncardsError::unmatched_token_pair(reason, line, col));
     // }
 
     pub fn record_custom(&mut self, reason: impl Into<String>) {
         let Some(token) = &self.token_current() else { return };
         let (line, col) = (token.line, token.col);
-        self.errors.push(GraceError::custom(reason, line, col));
+        self.errors.push(SyncardsError::custom(reason, line, col));
     }
 
     pub fn seek(&mut self, idx: usize) {

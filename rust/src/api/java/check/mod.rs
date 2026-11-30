@@ -1,4 +1,5 @@
 use crate::api::diagnostics::Diagnostics;
+use crate::api::grade::Grade;
 use crate::api::java::JavaConcept;
 use crate::core::parser::pratt::Token2;
 use crate::langs::java::ast::JavaAst;
@@ -31,9 +32,14 @@ pub fn java_check(
         diagnostics.record_again("Empty answer", None, None);
         return diagnostics;
     }
+
     let generated = JavaAst::new(generated);
     let user = JavaAst::new(user_code);
     let mut diagnostics = Diagnostics::new(user.errors);
+    if diagnostics.grade() <= Grade::Hard {
+        return diagnostics;
+    }
+
     if !generated.errors.is_empty() || generated.root.is_empty() {
         diagnostics.record_again(
             "The generated drill could not be parsed",
@@ -42,6 +48,7 @@ pub fn java_check(
         );
         return diagnostics;
     }
+
     let Some(expected_class) = generated.root[0].classes.first() else {
         diagnostics.record_again(
             "The generated drill has no class",
@@ -50,6 +57,7 @@ pub fn java_check(
         );
         return diagnostics;
     };
+
     let Some(actual_class) =
         user.root.first().and_then(|ast| ast.classes.first())
     else {

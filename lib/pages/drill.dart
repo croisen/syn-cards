@@ -1,7 +1,7 @@
-import 'package:grace/widgets/drill_card.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:grace/rust/api.dart';
-import 'package:grace/utils/database/mod.dart';
+import 'package:syncards/rust/api.dart';
+import 'package:syncards/utils/database/mod.dart';
+import 'package:syncards/widgets/drill_card.dart';
 
 class DrillsScreen extends StatefulWidget {
   const DrillsScreen({super.key});

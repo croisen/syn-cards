@@ -1,12 +1,12 @@
 use logos::{Logos, skip};
 
-use crate::core::errors::kind::GraceErrorKind;
+use crate::core::errors::kind::SyncardsErrorKind;
 use crate::core::lexers::{LexerExtras, Token, reserved_keyword};
 
 pub type JavaToken<'a> = Token<'a, JavaTokenKind>;
 
 #[derive(Default, Debug, Clone, PartialEq, Logos)]
-#[logos(error = GraceErrorKind, extras = LexerExtras)]
+#[logos(error = SyncardsErrorKind, extras = LexerExtras)]
 pub enum JavaTokenKind {
     #[token("@")]
     #[token("abstract")]

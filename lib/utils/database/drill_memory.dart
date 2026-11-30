@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:grace/rust/api.dart';
+import 'package:syncards/rust/api.dart';
 
 int _sqliteInt(Object? value) => value is BigInt ? value.toInt() : value as int;
 dynamic _platformInt(int value) => kIsWeb ? BigInt.from(value) : value;

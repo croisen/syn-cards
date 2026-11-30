@@ -8,7 +8,7 @@
 PRODUCT_NAME = grace
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.grace
+PRODUCT_BUNDLE_IDENTIFIER = org.croisen.syncards
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.

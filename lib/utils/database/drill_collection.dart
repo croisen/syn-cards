@@ -1,5 +1,5 @@
-import 'package:grace/rust/api.dart';
-import 'package:grace/utils/database/drill_memory.dart';
+import 'package:syncards/rust/api.dart';
+import 'package:syncards/utils/database/drill_memory.dart';
 
 (Map<String, Object?>, List<Map<String, Object?>>) drillCollectionToMap(
   DrillCollection c,

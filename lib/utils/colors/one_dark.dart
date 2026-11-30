@@ -1,4 +1,4 @@
-import 'package:grace/utils/colors/mod.dart';
+import 'package:syncards/utils/colors/mod.dart';
 import 'package:material_ui/material_ui.dart';
 
 // https://sethue.com/color-palette/one-dark
@@ -13,7 +13,7 @@ final baseDark = Color(0xff181a1f);
 final surfaceDark = Color(0xff282c34);
 final onSurfaceDark = Color(0xfffbf1c7);
 
-Color color(Brightness mode, GraceColor color) {
+Color color(Brightness mode, SyncardsColor color) {
   return switch (color) {
     .red => redDark,
     .yellow => yellowDark,
@@ -23,7 +23,7 @@ Color color(Brightness mode, GraceColor color) {
   };
 }
 
-ColorScheme scheme(Brightness mode, GraceColor color2) {
+ColorScheme scheme(Brightness mode, SyncardsColor color2) {
   final c = color(mode, color2);
   return ColorScheme.fromSeed(
     brightness: mode,

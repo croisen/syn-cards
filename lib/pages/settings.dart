@@ -1,5 +1,5 @@
-import 'package:grace/utils/colors/mod.dart';
-import 'package:grace/utils/settings.dart';
+import 'package:syncards/utils/colors/mod.dart';
+import 'package:syncards/utils/settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -10,7 +10,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Provider.of<Settings>(context, listen: true);
     final b = MediaQuery.platformBrightnessOf(context);
-    final t = GraceAppTheme(s: p, platformMode: b);
+    final t = SyncardsAppTheme(s: p, platformMode: b);
 
     return ListView(
       children: [
@@ -53,7 +53,7 @@ class SettingsScreen extends StatelessWidget {
             mainAxisAlignment: .start,
             spacing: 20,
 
-            children: GraceColor.values
+            children: SyncardsColor.values
                 .map(
                   (c) => GestureDetector(
                     onTap: () => p.color = c,
@@ -77,35 +77,35 @@ class SettingsScreen extends StatelessWidget {
         const Divider(thickness: 5),
 
         const ListTile(title: Text('App Theme')),
-        RadioGroup<GraceTheme>(
+        RadioGroup<SyncardsTheme>(
           groupValue: p.theme,
           onChanged: (theme) {
             if (theme != null) p.theme = theme;
           },
           child: const Column(
             children: [
-              RadioListTile<GraceTheme>(
+              RadioListTile<SyncardsTheme>(
                 value: .gruvbox,
                 title: Text('Gruvbox'),
               ),
-              RadioListTile<GraceTheme>(
+              RadioListTile<SyncardsTheme>(
                 value: .catpuccin,
                 title: Text('Catpuccin'),
               ),
-              RadioListTile<GraceTheme>(
+              RadioListTile<SyncardsTheme>(
                 value: .dracula,
                 title: Text('Dracula'),
               ),
-              RadioListTile<GraceTheme>(value: .nord, title: Text('Nord')),
-              RadioListTile<GraceTheme>(
+              RadioListTile<SyncardsTheme>(value: .nord, title: Text('Nord')),
+              RadioListTile<SyncardsTheme>(
                 value: .onedark,
                 title: Text('One Dark (always dark)'),
               ),
-              RadioListTile<GraceTheme>(
+              RadioListTile<SyncardsTheme>(
                 value: .solarized,
                 title: Text('Solarized'),
               ),
-              RadioListTile<GraceTheme>(
+              RadioListTile<SyncardsTheme>(
                 value: .tokyonight,
                 title: Text('Tokyo Day/Night'),
               ),

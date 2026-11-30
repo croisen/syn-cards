@@ -1,12 +1,12 @@
 use logos::{Logos, skip};
 
-use crate::core::errors::kind::GraceErrorKind;
+use crate::core::errors::kind::SyncardsErrorKind;
 use crate::core::lexers::{LexerExtras, Token, reserved_keyword};
 
 pub type RustToken<'a> = Token<'a, RustTokenKind>;
 
 #[derive(Default, Debug, Clone, PartialEq, Logos)]
-#[logos(error = GraceErrorKind, extras = LexerExtras)]
+#[logos(error = SyncardsErrorKind, extras = LexerExtras)]
 pub enum RustTokenKind {
     #[regex("[a-zA-Z_][a-zA-Z0-9_]*!")]
     Macro,
@@ -159,9 +159,9 @@ pub enum RustTokenKind {
 // extract the text after r#
 // fn keyword_to_ident<'a, T>(
 //     lex: &mut Lexer<'a, T>,
-// ) -> Result<String, GraceErrorKind>
+// ) -> Result<String, SyncardsErrorKind>
 // where
-//     T: Logos<'a, Source = str, Error = GraceErrorKind, Extras = LexerExtras>,
+//     T: Logos<'a, Source = str, Error = SyncardsErrorKind, Extras = LexerExtras>,
 // {
 //     Ok(lex.slice()[2..].into())
 // }

@@ -1,4 +1,5 @@
 use crate::api::diagnostics::Diagnostics;
+use crate::api::grade::Grade;
 use crate::api::rust::RustConcept;
 use crate::api::rust::check::for_loops::check_for_loop;
 use crate::api::rust::check::functions::check_function_declaration;
@@ -38,9 +39,10 @@ pub fn rust_check(
     if concept == RustConcept::FunctionDecl {
         let (user_root, user_diagnostics) = ast(user_code);
         diagnostics = user_diagnostics;
-        if user_root.is_empty() {
+        if diagnostics.grade() <= Grade::Hard {
             return diagnostics;
         }
+
         let (generated_root, generated_diagnostics) = ast(generated_source);
         if generated_root.is_empty() {
             diagnostics.record_again(

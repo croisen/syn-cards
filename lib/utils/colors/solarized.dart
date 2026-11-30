@@ -1,4 +1,4 @@
-import 'package:grace/utils/colors/mod.dart';
+import 'package:syncards/utils/colors/mod.dart';
 import 'package:material_ui/material_ui.dart';
 
 // https://pensieve.swijaya.me/solarized-selenized-cheatsheet
@@ -17,7 +17,7 @@ final baseLight = Color(0xfff0e7d5);
 final surfaceLight = Color(0xfffff6e3);
 final onSurfaceLight = Color(0xff003641);
 
-Color color(Brightness mode, GraceColor color) {
+Color color(Brightness mode, SyncardsColor color) {
   return switch (color) {
     .red => redDark,
     .yellow => yellowDark,
@@ -27,7 +27,7 @@ Color color(Brightness mode, GraceColor color) {
   };
 }
 
-ColorScheme scheme(Brightness mode, GraceColor color2) {
+ColorScheme scheme(Brightness mode, SyncardsColor color2) {
   final c = color(mode, color2);
   return ColorScheme.fromSeed(
     brightness: mode,

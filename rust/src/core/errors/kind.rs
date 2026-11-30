@@ -2,7 +2,7 @@ use std::error::Error;
 use std::fmt::{Debug, Display, Formatter, Result as FResult};
 
 #[derive(Default, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum GraceErrorKind {
+pub enum SyncardsErrorKind {
     SyntaxError(String),
     CloseToExpectedText {
         expected: String,
@@ -26,10 +26,10 @@ pub enum GraceErrorKind {
     Unknown,
 }
 
-impl Display for GraceErrorKind {
+impl Display for SyncardsErrorKind {
     fn fmt(&self, f: &mut Formatter<'_>) -> FResult {
         match self {
-            GraceErrorKind::SyntaxError(m) => write!(f, "Syntax Error {m}"),
+            SyncardsErrorKind::SyntaxError(m) => write!(f, "Syntax Error {m}"),
             Self::CloseToExpectedText { expected, found } => {
                 write!(f, "Expected token `{expected}` is close to `{found}`")
             }
@@ -50,4 +50,4 @@ impl Display for GraceErrorKind {
     }
 }
 
-impl Error for GraceErrorKind {}
+impl Error for SyncardsErrorKind {}

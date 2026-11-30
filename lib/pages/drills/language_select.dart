@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:grace/pages/drills/drill_create.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:grace/utils/route.dart';
+import 'package:syncards/pages/drills/drill_create.dart';
+import 'package:syncards/utils/route.dart';
 
 class LanguageSelect extends StatelessWidget {
   final Completer<void> comp;
