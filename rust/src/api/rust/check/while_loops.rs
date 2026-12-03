@@ -1,105 +1,96 @@
 use crate::api::diagnostics::Diagnostics;
 use crate::api::rust::check::utils::{
-    check_token_let, check_token_print, compare_token_condition,
-    compare_token_expr, main_tokens, mark, open_brace_after, split_statements,
-    token_block,
+    ast, check_expression_print, check_let, compare_expr, expression_statement,
+    find_function, mark,
 };
-
+use crate::langs::rust::ast::expression::RustExpression;
 #[flutter_rust_bridge::frb(ignore)]
 pub fn check_while_loop(
-    diagnostics: &mut Diagnostics,
-    conditions: &mut [(bool, String)],
+    d: &mut Diagnostics,
+    c: &mut [(bool, String)],
     generated: &str,
     user: &str,
 ) {
-    let (Some(generated), Some(user)) =
-        (main_tokens(generated), main_tokens(user))
-    else {
-        diagnostics.record_again(
-            "Could not find the `main` function",
-            None,
-            None,
-        );
-        return;
-    };
-    let (g_statements, u_statements) =
-        (split_statements(&generated), split_statements(&user));
-    let (Some(g_decl), Some(u_decl)) =
-        (g_statements.first(), u_statements.first())
-    else {
-        diagnostics.record_hard(
-            "Missing the loop variable declaration",
-            None,
-            None,
-        );
-        return;
-    };
-    mark(conditions, 0, check_token_let(diagnostics, g_decl, u_decl));
-    let (Some(expected), Some(actual)) =
-        (g_statements.get(1), u_statements.get(1))
-    else {
-        diagnostics.record_again(
-            "Expecting a while loop after the variable declaration",
-            None,
-            None,
-        );
-        return;
-    };
-    let (Some(expected), Some(actual)) =
-        (parse_while(expected), parse_while(actual))
-    else {
-        diagnostics.record_again(
-            "Expecting a while loop after the variable declaration",
-            None,
-            None,
-        );
-        return;
-    };
-    mark(
-        conditions,
-        1,
-        compare_token_condition(
-            diagnostics,
-            &expected.condition,
-            &actual.condition,
-        ),
-    );
-    let expected_body = split_statements(&expected.body);
-    let actual_body = split_statements(&actual.body);
-    mark(conditions, 2, !actual_body.is_empty());
-    if actual_body.is_empty() {
-        diagnostics.record_hard("The while loop body is empty", None, None);
+    let (g, ge) = ast(generated);
+    let (u, ue) = ast(user);
+    if !ue.is_empty() {
+        d.d.extend(ue.d);
         return;
     }
-    let print_ok = expected_body
-        .first()
-        .zip(actual_body.first())
-        .is_some_and(|(a, b)| check_token_print(diagnostics, a, b));
-    mark(conditions, 3, print_ok);
-    let update_ok = expected_body
+    if !ge.is_empty() {
+        d.record_again(
+            "The generated drill answer could not be parsed",
+            None,
+            None,
+        );
+        return;
+    }
+    let (Some(g), Some(u)) =
+        (find_function(&g, "main"), find_function(&u, "main"))
+    else {
+        d.record_again("Could not find the `main` function", None, None);
+        return;
+    };
+    let (gs, us) = (&g.body.statements, &u.body.statements);
+    let (Some(gdecl), Some(udecl)) = (gs.first(), us.first()) else {
+        d.record_again("Missing the loop variable declaration", None, None);
+        return;
+    };
+    mark(c, 0, check_let(d, gdecl, udecl));
+    let (
+        Some(RustExpression::While { cond: gc, body: gb }),
+        Some(RustExpression::While { cond: uc, body: ub }),
+    ) = (
+        gs.get(1).and_then(expression_statement),
+        us.get(1).and_then(expression_statement),
+    )
+    else {
+        d.record_again(
+            "Expecting a while loop after the variable declaration",
+            None,
+            None,
+        );
+        return;
+    };
+    mark(c, 1, compare_expr(d, gc, uc));
+    mark(c, 2, !ub.statements.is_empty());
+    if ub.statements.is_empty() {
+        d.record_again("The while loop body statement is missing", None, None);
+        return;
+    }
+    mark(
+        c,
+        3,
+        gb.statements
+            .first()
+            .zip(ub.statements.first())
+            .and_then(|(a, b)| {
+                Some(check_expression_print(
+                    d,
+                    expression_statement(a)?,
+                    expression_statement(b)?,
+                ))
+            })
+            .unwrap_or(false),
+    );
+    let update = gb
+        .statements
         .get(1)
-        .zip(actual_body.get(1))
-        .is_some_and(|(a, b)| compare_token_expr(diagnostics, a, b));
-    if !update_ok {
-        diagnostics.record_hard(
+        .zip(ub.statements.get(1))
+        .and_then(|(a, b)| {
+            Some(compare_expr(
+                d,
+                expression_statement(a)?,
+                expression_statement(b)?,
+            ))
+        })
+        .unwrap_or(false);
+    if !update {
+        d.record_again(
             "Missing or incorrect update statement in the while loop",
             None,
             None,
-        );
+        )
     }
-    mark(conditions, 4, update_ok);
-}
-
-struct WhileParts {
-    condition: Vec<String>,
-    body: Vec<String>,
-}
-
-fn parse_while(tokens: &[String]) -> Option<WhileParts> {
-    if tokens.first()?.as_str() != "while" {
-        return None;
-    }
-    let open = open_brace_after(tokens, 1)?;
-    let (body, _) = token_block(tokens, open)?;
-    Some(WhileParts { condition: tokens[1..open].to_vec(), body })
+    mark(c, 4, update);
 }

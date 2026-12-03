@@ -1,140 +1,123 @@
 use crate::api::diagnostics::Diagnostics;
 use crate::api::rust::check::utils::{
-    check_token_let, check_token_print, compare_token_expr, main_tokens, mark,
-    open_brace_after, split_statements, split_tokens, token_block,
+    ast, check_expression_print, check_let, close_enough, compare_expr,
+    expression_statement, find_function, mark,
 };
+use crate::langs::rust::ast::expression::RustExpression;
+use crate::langs::rust::ast::pattern::RustPattern;
+fn pattern_matches(a: &RustPattern, b: &RustPattern) -> bool {
+    pattern_matches_mode(a, b, true)
+}
 
+fn pattern_matches_exact(a: &RustPattern, b: &RustPattern) -> bool {
+    pattern_matches_mode(a, b, false)
+}
+
+fn pattern_matches_mode(
+    a: &RustPattern,
+    b: &RustPattern,
+    allow_close: bool,
+) -> bool {
+    match (a, b) {
+        (RustPattern::Wildcard, RustPattern::Wildcard) => true,
+        (RustPattern::Identifier(a), RustPattern::Identifier(b)) => {
+            if allow_close {
+                close_enough(&a.text, &b.text)
+            } else {
+                a.text == b.text
+            }
+        }
+        (RustPattern::Literal(a), RustPattern::Literal(b)) => a.text == b.text,
+        (RustPattern::Tuple(a), RustPattern::Tuple(b)) => {
+            a.len() == b.len()
+                && a.iter()
+                    .zip(b)
+                    .all(|(a, b)| pattern_matches_mode(a, b, allow_close))
+        }
+        _ => false,
+    }
+}
 #[flutter_rust_bridge::frb(ignore)]
 pub fn check_match_statement(
-    diagnostics: &mut Diagnostics,
-    conditions: &mut [(bool, String)],
+    d: &mut Diagnostics,
+    c: &mut [(bool, String)],
     generated: &str,
     user: &str,
 ) {
-    let (Some(generated), Some(user)) =
-        (main_tokens(generated), main_tokens(user))
-    else {
-        diagnostics.record_again(
-            "Could not find the `main` function",
+    let (g, ge) = ast(generated);
+    let (u, ue) = ast(user);
+    if !ue.is_empty() {
+        d.d.extend(ue.d);
+        return;
+    }
+    if !ge.is_empty() {
+        d.record_again(
+            "The generated drill answer could not be parsed",
             None,
             None,
         );
         return;
-    };
-    let (g_statements, u_statements) =
-        (split_statements(&generated), split_statements(&user));
-    let (Some(g_decl), Some(u_decl)) =
-        (g_statements.first(), u_statements.first())
+    }
+    let (Some(g), Some(u)) =
+        (find_function(&g, "main"), find_function(&u, "main"))
     else {
-        diagnostics.record_hard(
+        d.record_again("Could not find the `main` function", None, None);
+        return;
+    };
+    let (gs, us) = (&g.body.statements, &u.body.statements);
+    let (Some(gdecl), Some(udecl)) = (gs.first(), us.first()) else {
+        d.record_again(
             "Missing the variable declaration before the match",
             None,
             None,
         );
         return;
     };
-    mark(conditions, 0, check_token_let(diagnostics, g_decl, u_decl));
-    let (Some(expected), Some(actual)) =
-        (g_statements.get(1), u_statements.get(1))
+    mark(c, 0, check_let(d, gdecl, udecl));
+    let (
+        Some(RustExpression::Match(gv, ga)),
+        Some(RustExpression::Match(uv, ua)),
+    ) = (
+        gs.get(1).and_then(expression_statement),
+        us.get(1).and_then(expression_statement),
+    )
     else {
-        diagnostics.record_again(
-            "Expecting a match statement after the variable declaration",
-            None,
-            None,
-        );
+        d.record_again("Expecting a match statement", None, None);
         return;
     };
-    let (Some(expected), Some(actual)) =
-        (parse_match(expected), parse_match(actual))
-    else {
-        diagnostics.record_again("Expecting a match statement", None, None);
-        return;
-    };
-    mark(
-        conditions,
-        1,
-        compare_token_expr(diagnostics, &expected.value, &actual.value),
-    );
-    if expected.arms.len() != actual.arms.len() {
-        diagnostics.record_hard(
-            format!(
-                "Expected {} match arms but found {}",
-                expected.arms.len(),
-                actual.arms.len()
-            ),
+    mark(c, 1, compare_expr(d, gv, uv));
+    if ga.len() != ua.len() {
+        d.record_hard(
+            format!("Expected {} match arms but found {}", ga.len(), ua.len()),
             None,
             None,
-        );
+        )
     }
-    for (index, expected_arm) in expected.arms.iter().enumerate() {
-        let condition_index = 2 + index * 2;
-        let Some(actual_arm) = actual.arms.get(index) else {
-            mark(conditions, condition_index, false);
-            mark(conditions, condition_index + 1, false);
-            diagnostics.record_hard(
-                format!("Missing match arm {}", index + 1),
-                None,
-                None,
-            );
+    for (i, e) in ga.iter().enumerate() {
+        let ci = 2 + i * 2;
+        let Some(a) = ua.get(i) else {
+            mark(c, ci, false);
+            mark(c, ci + 1, false);
+            d.record_hard(format!("Missing match arm {}", i + 1), None, None);
             continue;
         };
-        let pattern_ok = expected_arm.pattern == actual_arm.pattern;
-        if !pattern_ok {
-            diagnostics.record_hard(
-                format!(
-                    "Expected match pattern `{}` but found `{}`",
-                    expected_arm.pattern.join(" "),
-                    actual_arm.pattern.join(" ")
-                ),
+        let p = pattern_matches(&e.pattern, &a.pattern);
+        if p && !pattern_matches_exact(&e.pattern, &a.pattern) {
+            d.record_good(
+                "The match pattern is close enough to the drill",
                 None,
                 None,
             );
         }
-        mark(conditions, condition_index, pattern_ok);
-        let expected_body = split_statements(&expected_arm.body);
-        let actual_body = split_statements(&actual_arm.body);
-        let print_ok = expected_body
-            .first()
-            .zip(actual_body.first())
-            .is_some_and(|(a, b)| check_token_print(diagnostics, a, b));
-        if !print_ok && actual_body.is_empty() {
-            diagnostics.record_hard("The match arm body is empty", None, None);
+        if !p {
+            d.record_hard(
+                "The match pattern does not match the drill",
+                None,
+                None,
+            )
         }
-        mark(conditions, condition_index + 1, print_ok);
+        mark(c, ci, p);
+        let print = check_expression_print(d, &e.body, &a.body);
+        mark(c, ci + 1, print)
     }
-}
-
-struct MatchArmTokens {
-    pattern: Vec<String>,
-    body: Vec<String>,
-}
-
-struct MatchTokens {
-    value: Vec<String>,
-    arms: Vec<MatchArmTokens>,
-}
-
-fn parse_match(tokens: &[String]) -> Option<MatchTokens> {
-    if tokens.first()?.as_str() != "match" {
-        return None;
-    }
-    let open = open_brace_after(tokens, 1)?;
-    let (body, _) = token_block(tokens, open)?;
-    let arms = split_tokens(&body, ",")
-        .into_iter()
-        .filter(|arm| !arm.is_empty())
-        .map(|arm| {
-            let arrow = arm.iter().position(|token| token == "=>")?;
-            let brace =
-                arm[arrow + 1..].iter().position(|token| token == "{")?
-                    + arrow
-                    + 1;
-            let (body, after) = token_block(&arm, brace)?;
-            if after != arm.len() {
-                return None;
-            }
-            Some(MatchArmTokens { pattern: arm[..arrow].to_vec(), body })
-        })
-        .collect::<Option<Vec<_>>>()?;
-    Some(MatchTokens { value: tokens[1..open].to_vec(), arms })
 }

@@ -171,9 +171,10 @@ fn parse_type(state: &mut RustParserState<'_>) -> (RustType, bool) {
     (RustType::Path(path), false)
 }
 
-fn parse_block(state: &mut RustParserState<'_>) -> RustBlock {
+pub(crate) fn parse_block(state: &mut RustParserState<'_>) -> RustBlock {
     let mut statements = Vec::new();
     while state.not_at_end() && !state.token_eat_text_sen("}") {
+        let statement_start = state.index;
         if state.token_take_text_sen("let") {
             let is_mut =
                 if state.token_take_text_sen("mut") { true } else { false };
@@ -220,6 +221,12 @@ fn parse_block(state: &mut RustParserState<'_>) -> RustBlock {
                 expression: expr,
                 has_semicolon: terminated,
             });
+        }
+        if state.index == statement_start {
+            state.record_syntax_error(
+                "Parser could not advance while reading a block statement",
+            );
+            state.advance();
         }
     }
     state.token_take_text_sen("}");

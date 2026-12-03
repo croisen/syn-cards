@@ -36,6 +36,90 @@ pub fn find_non_main_function(items: &[RustAst]) -> Option<&RustFunction> {
 }
 
 #[flutter_rust_bridge::frb(ignore)]
+pub fn main_statements(items: &[RustAst]) -> Option<&[RustStatement]> {
+    find_function(items, "main")
+        .map(|function| function.body.statements.as_slice())
+}
+
+#[flutter_rust_bridge::frb(ignore)]
+pub fn expression_statement(
+    statement: &RustStatement,
+) -> Option<&RustExpression> {
+    match statement {
+        RustStatement::Expression { expression, .. } => Some(expression),
+        _ => None,
+    }
+}
+
+#[flutter_rust_bridge::frb(ignore)]
+pub fn check_expression_print(
+    diagnostics: &mut Diagnostics,
+    expected: &RustExpression,
+    actual: &RustExpression,
+) -> bool {
+    if let RustExpression::Block(blocks) = expected {
+        if let Some(expression) = blocks
+            .first()
+            .and_then(|block| block.statements.first())
+            .and_then(expression_statement)
+        {
+            return check_expression_print(diagnostics, expression, actual);
+        }
+    }
+    if let RustExpression::Block(blocks) = actual {
+        if let Some(expression) = blocks
+            .first()
+            .and_then(|block| block.statements.first())
+            .and_then(expression_statement)
+        {
+            return check_expression_print(diagnostics, expected, expression);
+        }
+    }
+    // AST print calls carry their argument as an expression; compare the values
+    // directly while requiring both sides to be print/println calls.
+    match (expected, actual) {
+        (
+            RustExpression::FunctionCall { callee: ec, args: ea },
+            RustExpression::FunctionCall { callee: ac, args: aa },
+        ) if is_print_callee(ec) && is_print_callee(ac) => {
+            if let (
+                RustExpression::Identifier(expected_name),
+                RustExpression::Identifier(actual_name),
+            ) = (ec.as_ref(), ac.as_ref())
+            {
+                if expected_name.text != actual_name.text {
+                    diagnostics.record_good(
+                        "The print call is close enough to the drill",
+                        Some(actual_name.line),
+                        Some(actual_name.col),
+                    );
+                }
+            }
+            let ev = ea.last();
+            let av = aa.last();
+            match (ev, av) {
+                (Some(e), Some(a)) => compare_expr(diagnostics, e, a),
+                _ => false,
+            }
+        }
+        _ => {
+            let (line, col) =
+                expression_location(actual).unwrap_or((None, None));
+            diagnostics.record_again(
+                "Expected a `print!` or `println!` call",
+                line,
+                col,
+            );
+            false
+        }
+    }
+}
+
+fn is_print_callee(expr: &RustExpression) -> bool {
+    matches!(expr, RustExpression::Identifier(name) if matches!(name.text.as_str(), "print" | "println"))
+}
+
+#[flutter_rust_bridge::frb(ignore)]
 pub fn mark(conditions: &mut [(bool, String)], index: usize, result: bool) {
     if let Some((passed, _)) = conditions.get_mut(index) {
         *passed = result;
@@ -63,7 +147,15 @@ pub fn check_let(
     };
     let (line, col) = (Some(name.line), Some(name.col));
     let mut ok = true;
-    if name.text != expected_name.text {
+    if close_enough(&expected_name.text, &name.text) {
+        if name.text != expected_name.text {
+            diagnostics.record_good(
+                "The variable name is close enough to the drill",
+                line,
+                col,
+            );
+        }
+    } else {
         diagnostics.record_hard(
             format!(
                 "Expected variable `{}` but found `{}`",
@@ -231,6 +323,15 @@ pub fn compare_expr(
     actual: &RustExpression,
 ) -> bool {
     if expression_matches(expected, actual) {
+        if !expression_matches_exact(expected, actual) {
+            let (line, col) =
+                expression_location(actual).unwrap_or((None, None));
+            diagnostics.record_good(
+                "The expression is close enough to the drill",
+                line,
+                col,
+            );
+        }
         return true;
     }
     let (line, col) = expression_location(actual).unwrap_or((None, None));
@@ -283,52 +384,105 @@ fn expression_location(
 }
 
 fn expression_matches(a: &RustExpression, b: &RustExpression) -> bool {
+    expression_matches_mode(a, b, true)
+}
+
+fn expression_matches_exact(a: &RustExpression, b: &RustExpression) -> bool {
+    expression_matches_mode(a, b, false)
+}
+
+fn expression_matches_mode(
+    a: &RustExpression,
+    b: &RustExpression,
+    allow_close: bool,
+) -> bool {
     use RustExpression as E;
     match (a, b) {
-        (E::Identifier(a), E::Identifier(b))
-        | (E::Literal(a), E::Literal(b)) => a.text == b.text,
+        (E::Identifier(a), E::Identifier(b)) => {
+            if allow_close {
+                close_enough(&a.text, &b.text)
+            } else {
+                a.text == b.text
+            }
+        }
+        (E::Literal(a), E::Literal(b)) => a.text == b.text,
         (E::Path(a), E::Path(b)) => {
             a.iter().map(|x| &x.text).eq(b.iter().map(|x| &x.text))
         }
         (E::UnaryOp { op: ao, expr: ae }, E::UnaryOp { op: bo, expr: be }) => {
-            ao.text == bo.text && expression_matches(ae, be)
+            ao.text == bo.text && expression_matches_mode(ae, be, allow_close)
         }
         (
             E::BinaryOp { op: ao, left: al, right: ar },
             E::BinaryOp { op: bo, left: bl, right: br },
         ) => {
             ao.text == bo.text
-                && ((expression_matches(al, bl) && expression_matches(ar, br))
+                && ((expression_matches_mode(al, bl, allow_close)
+                    && expression_matches_mode(ar, br, allow_close))
                     || (matches!(
                         ao.text.as_str(),
                         "+" | "*" | "==" | "!=" | "&&" | "||"
-                    ) && expression_matches(al, br)
-                        && expression_matches(ar, bl)))
+                    ) && expression_matches_mode(al, br, allow_close)
+                        && expression_matches_mode(ar, bl, allow_close)))
         }
         (
             E::FunctionCall { callee: ac, args: aa },
             E::FunctionCall { callee: bc, args: ba },
         ) => {
-            expression_matches(ac, bc)
+            expression_matches_mode(ac, bc, allow_close)
                 && aa.len() == ba.len()
-                && aa.iter().zip(ba).all(|(a, b)| expression_matches(a, b))
+                && aa
+                    .iter()
+                    .zip(ba)
+                    .all(|(a, b)| expression_matches_mode(a, b, allow_close))
         }
         (
             E::FieldAccess { receiver: ar, field: af },
             E::FieldAccess { receiver: br, field: bf },
-        ) => af.text == bf.text && expression_matches(ar, br),
+        ) => af.text == bf.text && expression_matches_mode(ar, br, allow_close),
         (
             E::Index { receiver: ar, index: ai },
             E::Index { receiver: br, index: bi },
-        ) => expression_matches(ar, br) && expression_matches(ai, bi),
-        (E::Parenthesized(a), b) => expression_matches(a, b),
-        (a, E::Parenthesized(b)) => expression_matches(a, b),
+        ) => {
+            expression_matches_mode(ar, br, allow_close)
+                && expression_matches_mode(ai, bi, allow_close)
+        }
+        (E::Parenthesized(a), b) => expression_matches_mode(a, b, allow_close),
+        (a, E::Parenthesized(b)) => expression_matches_mode(a, b, allow_close),
         (E::Tuple(a), E::Tuple(b)) | (E::Array(a), E::Array(b)) => {
             a.len() == b.len()
-                && a.iter().zip(b).all(|(a, b)| expression_matches(a, b))
+                && a.iter()
+                    .zip(b)
+                    .all(|(a, b)| expression_matches_mode(a, b, allow_close))
         }
         _ => false,
     }
+}
+
+/// Identifier matching allows small typing mistakes while keeping operators,
+/// literals, and Rust syntax exact.
+pub(super) fn close_enough(expected: &str, actual: &str) -> bool {
+    if expected == actual {
+        return true;
+    }
+    let a: Vec<char> = expected.chars().collect();
+    let b: Vec<char> = actual.chars().collect();
+    if a.len().abs_diff(b.len()) > 1 {
+        return false;
+    }
+    let mut prev: Vec<usize> = (0..=b.len()).collect();
+    let mut cur = vec![0; b.len() + 1];
+    for (i, ac) in a.iter().enumerate() {
+        cur[0] = i + 1;
+        for (j, bc) in b.iter().enumerate() {
+            cur[j + 1] = (prev[j + 1] + 1)
+                .min(cur[j] + 1)
+                .min(prev[j] + usize::from(ac != bc));
+        }
+        std::mem::swap(&mut prev, &mut cur);
+    }
+    let distance = prev[b.len()];
+    distance <= 1 || (a.len().min(b.len()) >= 5 && distance <= 2)
 }
 
 fn function_body_tokens(source: &str, name: &str) -> Option<Vec<String>> {
@@ -403,6 +557,13 @@ pub fn compare_token_expr(
     actual: &[String],
 ) -> bool {
     if token_expr_matches(expected, actual) {
+        if strip_outer_parens(expected) != strip_outer_parens(actual) {
+            diagnostics.record_good(
+                "The expression is close enough to the drill",
+                None,
+                None,
+            );
+        }
         return true;
     }
     diagnostics.record_hard(
@@ -735,7 +896,14 @@ pub fn split_tokens(tokens: &[String], separator: &str) -> Vec<Vec<String>> {
 fn token_expr_matches(expected: &[String], actual: &[String]) -> bool {
     let expected = strip_outer_parens(expected);
     let actual = strip_outer_parens(actual);
-    if expected == actual {
+    if expected.len() == actual.len()
+        && expected.iter().zip(actual).all(|(a, b)| {
+            a == b
+                || (is_identifier_token(a)
+                    && is_identifier_token(b)
+                    && close_enough(a, b))
+        })
+    {
         return true;
     }
     let (Some((el, eo, er)), Some((al, ao, ar))) =
@@ -748,6 +916,25 @@ fn token_expr_matches(expected: &[String], actual: &[String]) -> bool {
             || (matches!(eo, "+" | "*" | "==" | "!=" | "&&" | "||")
                 && token_expr_matches(el, ar)
                 && token_expr_matches(er, al)))
+}
+
+fn is_identifier_token(token: &str) -> bool {
+    let mut chars = token.chars();
+    chars.next().is_some_and(|c| c == '_' || c.is_alphabetic())
+        && chars.all(|c| c == '_' || c.is_alphanumeric())
+        && !matches!(
+            token,
+            "if" | "else"
+                | "for"
+                | "while"
+                | "loop"
+                | "match"
+                | "let"
+                | "mut"
+                | "in"
+                | "true"
+                | "false"
+        )
 }
 
 fn reversed_comparison(expected: &[String], actual: &[String]) -> bool {

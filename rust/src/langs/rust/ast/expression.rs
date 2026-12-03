@@ -3,7 +3,7 @@ use crate::core::parser::pratt::{
 };
 use crate::langs::rust::ast::pattern::RustPattern;
 use crate::langs::rust::ast::statement::RustStatement;
-use crate::langs::rust::ast::{RustAst, RustParserState};
+use crate::langs::rust::ast::{RustAst, RustParserState, parse_block};
 use crate::langs::rust::lexer::{RustToken, RustTokenKind};
 
 #[derive(Debug, Clone)]
@@ -72,6 +72,85 @@ impl<'a> PrattLanguage<'a> for RustExpression {
     type TokenKind = RustTokenKind;
 
     fn parse_atom(state: &mut RustParserState<'a>) -> Option<Self> {
+        match state.token_current()?.text {
+            "if" => {
+                state.advance();
+                let cond = parse_expr::<Self>(state, 0)?;
+                let r#then = take_block(state)?;
+                let r#else = if state.token_take_text_sen("else") {
+                    if state.token_eat_text_sen("if") {
+                        let nested = Self::parse_atom(state)?;
+                        Some(RustBlock {
+                            statements: vec![RustStatement::Expression {
+                                expression: nested,
+                                has_semicolon: false,
+                            }],
+                            level: 0,
+                        })
+                    } else {
+                        Some(take_block(state)?)
+                    }
+                } else {
+                    None
+                };
+                return Some(Self::If { cond: cond.into(), r#then, r#else });
+            }
+            "while" => {
+                state.advance();
+                let cond = parse_expr::<Self>(state, 0)?;
+                return Some(Self::While {
+                    cond: cond.into(),
+                    body: take_block(state)?,
+                });
+            }
+            "for" => {
+                state.advance();
+                let var = state.token_current()?.into();
+                state.advance();
+                if !state.token_take_text_sen("in") {
+                    return None;
+                }
+                let iter = parse_expr::<Self>(state, 0)?;
+                return Some(Self::For {
+                    var,
+                    iter: iter.into(),
+                    body: take_block(state)?,
+                });
+            }
+            "loop" => {
+                state.advance();
+                return Some(Self::Loop(take_block(state)?));
+            }
+            "match" => {
+                state.advance();
+                let value = parse_expr::<Self>(state, 0)?;
+                if !state.token_take_text_sen("{") {
+                    return None;
+                }
+                let mut arms = Vec::new();
+                while state.not_at_end() && !state.token_eat_text_sen("}") {
+                    let pattern = parse_pattern(state)?;
+                    let guard = if state.token_take_text_sen("if") {
+                        Some(parse_expr::<Self>(state, 0)?)
+                    } else {
+                        None
+                    };
+                    if !state.token_take_text_sen("=>") {
+                        return None;
+                    }
+                    let body = parse_expr::<Self>(state, 0)?;
+                    arms.push(RustMatchArm { pattern, guard, body });
+                    if state.token_take_text_sen(",") {
+                    } else if !state.token_eat_text_sen("}") {
+                        return None;
+                    }
+                }
+                state.token_take_text_sen("}");
+                return Some(Self::Match(value.into(), arms));
+            }
+            "{" => return Some(Self::Block(vec![take_block(state)?])),
+            _ => {}
+        }
         if state.token_eat_text_sen("(") {
             state.advance();
             let Some(expr) = parse_expr::<Self>(state, 0) else {
@@ -86,6 +165,7 @@ impl<'a> PrattLanguage<'a> for RustExpression {
 
                 loop {
                     if state.token_eat_text_sen(")") {
+                        state.advance();
                         break;
                     }
 
@@ -106,7 +186,8 @@ impl<'a> PrattLanguage<'a> for RustExpression {
             }
 
             state.token_expect_text_sen(")");
-            return Some(expr);
+            state.token_take_text_sen(")");
+            return Some(Self::Parenthesized(expr.into()));
         }
 
         if state.token_eat_kinds(&[
@@ -227,7 +308,11 @@ impl<'a> PrattLanguage<'a> for RustExpression {
             }
             "." => Some(Self::FieldAccess {
                 receiver: lhs.into(),
-                field: state.token_current()?.into(),
+                field: {
+                    let field = state.token_current()?.into();
+                    state.advance();
+                    field
+                },
             }),
             _ => None,
         }
@@ -260,6 +345,7 @@ impl<'a> PrattLanguage<'a> for RustExpression {
 
             // Comp
             "<" | ">" | "<=" | ">=" => Some(PrattAssociativity::None(3)),
+            ".." | "..=" => Some(PrattAssociativity::Left(3)),
 
             // Equal
             "==" | "!=" => Some(PrattAssociativity::None(2)),
@@ -287,6 +373,48 @@ impl<'a> PrattLanguage<'a> for RustExpression {
             _ => None,
         }
     }
+}
+
+fn take_block(state: &mut RustParserState<'_>) -> Option<RustBlock> {
+    if !state.token_take_text_sen("{") {
+        return None;
+    }
+    Some(parse_block(state))
+}
+
+fn parse_pattern(state: &mut RustParserState<'_>) -> Option<RustPattern> {
+    let token = state.token_current()?;
+    let pattern = match token.text {
+        "_" => RustPattern::Wildcard,
+        "(" => {
+            state.advance();
+            let mut values = Vec::new();
+            while state.not_at_end() && !state.token_eat_text_sen(")") {
+                values.push(parse_pattern(state)?);
+                if state.token_take_text_sen(",") {
+                    state.advance();
+                } else {
+                    break;
+                }
+            }
+            state.token_take_text_sen(")");
+            RustPattern::Tuple(values)
+        }
+        _ if matches!(
+            token.kind,
+            RustTokenKind::Integer
+                | RustTokenKind::Float
+                | RustTokenKind::String
+        ) =>
+        {
+            RustPattern::Literal(token.into())
+        }
+        _ => RustPattern::Identifier(token.into()),
+    };
+    if !matches!(state.token_current().map(|t| t.text), Some("(")) {
+        state.advance();
+    }
+    Some(pattern)
 }
 
 fn normalize_macro(expr: RustExpression) -> RustExpression {

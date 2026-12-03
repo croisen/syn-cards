@@ -6,7 +6,7 @@ use crate::api::rust::check::functions::check_function_declaration;
 use crate::api::rust::check::ifs::check_if_statement;
 use crate::api::rust::check::loops::check_loop;
 use crate::api::rust::check::match_statements::check_match_statement;
-use crate::api::rust::check::utils::{ast, main_tokens};
+use crate::api::rust::check::utils::{ast, find_function};
 use crate::api::rust::check::variables::check_variable_declaration;
 use crate::api::rust::check::while_loops::check_while_loop;
 
@@ -69,7 +69,16 @@ pub fn rust_check(
         return diagnostics;
     }
 
-    let Some(generated_main) = main_tokens(generated_source) else {
+    let (generated_items, generated_errors) = ast(generated_source);
+    if !generated_errors.is_empty() {
+        diagnostics.record_again(
+            "The generated drill answer could not be parsed",
+            None,
+            None,
+        );
+        return diagnostics;
+    }
+    let Some(generated_main) = find_function(&generated_items, "main") else {
         diagnostics.record_again(
             "The generated drill has no `main` function",
             None,
@@ -77,15 +86,20 @@ pub fn rust_check(
         );
         return diagnostics;
     };
-    let Some(user_main) = main_tokens(user_code) else {
+    let (user_items, user_errors) = ast(user_code);
+    if !user_errors.is_empty() {
+        diagnostics = user_errors;
+        return diagnostics;
+    }
+    let Some(user_main) = find_function(&user_items, "main") else {
         diagnostics.record_again("No main function found", None, None);
         return diagnostics;
     };
-    if user_main.is_empty() {
+    if user_main.body.statements.is_empty() {
         diagnostics.record_again("Empty main function", None, None);
         return diagnostics;
     }
-    if generated_main.is_empty() {
+    if generated_main.body.statements.is_empty() {
         diagnostics.record_again(
             "The generated drill has an empty `main` function",
             None,

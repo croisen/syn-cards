@@ -124,9 +124,12 @@ where
         + PartialEq
         + Debug,
 {
+    let initial_index = state.index;
     let mut lhs = parse_initial(state)?;
     let mut non_assoc = None;
-    state.advance();
+    if state.index == initial_index {
+        state.advance();
+    }
     while state.not_at_end() {
         let Some(token) = state.token_current() else {
             break;
