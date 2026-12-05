@@ -1,13 +1,14 @@
 # TODO
 
+## Before Evaluation
+
 - [x] GUI
   - [x] App themes
     - [x] Light
     - [x] Dark
   - [x] Make new drills
     - [x] Show drill conditions
-    - [ ] Maybe a hint about the concept or documentation (this decreases their
-      grade) // optional
+    - [x] ~Maybe a hint about the concept or documentation~ (a lesson screen now)
     - [x] Submit and update FSRS parameters
   - [x] Save drills
   - [x] Show retainability percent
@@ -56,3 +57,58 @@
 - [x] FSRS
   - [x] Check retainability after a few days
   - [x] Set due dates to review
+
+## After Evaluation
+
+- [x] Remove flutter rust bridge async limitation due to CORS (maybe it'll help
+      in mitigating the sluggishness in some browsers)
+
+## After Defense
+
+- [ ] Add lessons in the home screen
+  - [ ] Java
+    - [ ] Do While
+    - [ ] For Loop
+    - [ ] Functions
+    - [ ] If Statements
+    - [ ] Switch Case
+    - [ ] Variable Declaration
+    - [ ] While Loop
+  - [ ] Rust
+    - [ ] For Loop
+    - [ ] Functions
+    - [ ] If Statements
+    - [ ] Loop (infinite)
+    - [ ] Switch Case
+    - [ ] Variable Declaration
+    - [ ] While Loop
+  - [ ] SQL
+- [ ] Add a box where one can see the expected output of the code (maybe to help
+      visualize what happens? but it was suggested we add it)
+  - [ ] Java
+    - [ ] Do While
+    - [ ] For Loop
+    - [ ] Functions
+    - [ ] If Statements
+    - [ ] Switch Case
+    - [ ] Variable Declaration
+    - [ ] While Loop
+  - [ ] Rust
+    - [ ] For Loop
+    - [ ] Functions
+    - [ ] If Statements
+    - [ ] Loop (infinite)
+    - [ ] Switch Case
+    - [ ] Variable Declaration
+    - [ ] While Loop
+  - [ ] SQL
+
+## For the future and beyond
+
+- [ ] Parser bug fixing and making it more strict (parsing what we can't before
+      eval)
+  - [ ] Actually use the edit distance for most comparisons (unless it breaks
+        things)
+  - [ ] Clean up the parser state methods
+    - [ ] Maybe add a configuration style so functions just goes straight
+          through and not have multiple versions of the same thing

@@ -1,5 +1,5 @@
-import 'package:syncards/utils/colors/mod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:syncards/utils/colors/mod.dart';
 
 // https://pensieve.swijaya.me/solarized-selenized-cheatsheet
 

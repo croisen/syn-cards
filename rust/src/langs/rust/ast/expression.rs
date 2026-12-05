@@ -1,3 +1,4 @@
+use crate::core::edit::{close_enough, edit_distance_sen};
 use crate::core::parser::pratt::{
     PrattAssociativity, PrattLanguage, Token2, parse_expr,
 };
@@ -72,84 +73,79 @@ impl<'a> PrattLanguage<'a> for RustExpression {
     type TokenKind = RustTokenKind;
 
     fn parse_atom(state: &mut RustParserState<'a>) -> Option<Self> {
-        match state.token_current()?.text {
-            "if" => {
-                state.advance();
-                let cond = parse_expr::<Self>(state, 0)?;
-                let r#then = take_block(state)?;
-                let r#else = if state.token_take_text_sen("else") {
-                    if state.token_eat_text_sen("if") {
-                        let nested = Self::parse_atom(state)?;
-                        Some(RustBlock {
-                            statements: vec![RustStatement::Expression {
-                                expression: nested,
-                                has_semicolon: false,
-                            }],
-                            level: 0,
-                        })
-                    } else {
-                        Some(take_block(state)?)
-                    }
+        if take_close_keyword(state, "if") {
+            let cond = parse_expr::<Self>(state, 0)?;
+            let r#then = take_block(state)?;
+            let r#else = if take_close_keyword(state, "else") {
+                if eat_close_keyword(state, "if") {
+                    let nested = Self::parse_atom(state)?;
+                    Some(RustBlock {
+                        statements: vec![RustStatement::Expression {
+                            expression: nested,
+                            has_semicolon: false,
+                        }],
+                        level: 0,
+                    })
+                } else {
+                    Some(take_block(state)?)
+                }
+            } else {
+                None
+            };
+            return Some(Self::If { cond: cond.into(), r#then, r#else });
+        }
+        if take_close_keyword(state, "while") {
+            let cond = parse_expr::<Self>(state, 0)?;
+            return Some(Self::While {
+                cond: cond.into(),
+                body: take_block(state)?,
+            });
+        }
+        if take_close_keyword(state, "for") {
+            let var = state.token_current()?.into();
+            state.advance();
+            if !state.token_take_text_sen("in") {
+                return None;
+            }
+            let iter = parse_expr::<Self>(state, 0)?;
+            return Some(Self::For {
+                var,
+                iter: iter.into(),
+                body: take_block(state)?,
+            });
+        }
+        if take_close_keyword(state, "loop") {
+            return Some(Self::Loop(take_block(state)?));
+        }
+        if take_close_keyword(state, "match") {
+            let value = parse_expr::<Self>(state, 0)?;
+            if !state.token_take_text_sen("{") {
+                return None;
+            }
+            let mut arms = Vec::new();
+            while state.not_at_end() && !state.token_eat_text_sen("}") {
+                let pattern = parse_pattern(state)?;
+                let guard = if take_close_keyword(state, "if") {
+                    Some(parse_expr::<Self>(state, 0)?)
                 } else {
                     None
                 };
-                return Some(Self::If { cond: cond.into(), r#then, r#else });
-            }
-            "while" => {
-                state.advance();
-                let cond = parse_expr::<Self>(state, 0)?;
-                return Some(Self::While {
-                    cond: cond.into(),
-                    body: take_block(state)?,
-                });
-            }
-            "for" => {
-                state.advance();
-                let var = state.token_current()?.into();
-                state.advance();
-                if !state.token_take_text_sen("in") {
+                if !state.token_take_text_sen("=>") {
                     return None;
                 }
-                let iter = parse_expr::<Self>(state, 0)?;
-                return Some(Self::For {
-                    var,
-                    iter: iter.into(),
-                    body: take_block(state)?,
-                });
-            }
-            "loop" => {
-                state.advance();
-                return Some(Self::Loop(take_block(state)?));
-            }
-            "match" => {
-                state.advance();
-                let value = parse_expr::<Self>(state, 0)?;
-                if !state.token_take_text_sen("{") {
+                let body = parse_expr::<Self>(state, 0)?;
+                arms.push(RustMatchArm { pattern, guard, body });
+                if !state.token_take_text_sen(",")
+                    && !state.token_eat_text_sen("}")
+                {
                     return None;
                 }
-                let mut arms = Vec::new();
-                while state.not_at_end() && !state.token_eat_text_sen("}") {
-                    let pattern = parse_pattern(state)?;
-                    let guard = if state.token_take_text_sen("if") {
-                        Some(parse_expr::<Self>(state, 0)?)
-                    } else {
-                        None
-                    };
-                    if !state.token_take_text_sen("=>") {
-                        return None;
-                    }
-                    let body = parse_expr::<Self>(state, 0)?;
-                    arms.push(RustMatchArm { pattern, guard, body });
-                    if state.token_take_text_sen(",") {
-                    } else if !state.token_eat_text_sen("}") {
-                        return None;
-                    }
-                }
-                state.token_take_text_sen("}");
-                return Some(Self::Match(value.into(), arms));
             }
-            "{" => return Some(Self::Block(vec![take_block(state)?])),
-            _ => {}
+            state.token_take_text_sen("}");
+            return Some(Self::Match(value.into(), arms));
+        }
+        if state.token_eat_text_sen("{") {
+            return Some(Self::Block(vec![take_block(state)?]));
         }
         if state.token_eat_text_sen("(") {
             state.advance();
@@ -380,6 +376,27 @@ fn take_block(state: &mut RustParserState<'_>) -> Option<RustBlock> {
         return None;
     }
     Some(parse_block(state))
+}
+
+fn eat_close_keyword(state: &mut RustParserState<'_>, keyword: &str) -> bool {
+    let Some(actual) = state.token_current().map(|token| token.text) else {
+        return false;
+    };
+    let distance = edit_distance_sen(keyword, actual);
+    close_enough(keyword, distance)
+}
+
+fn take_close_keyword(state: &mut RustParserState<'_>, keyword: &str) -> bool {
+    if !eat_close_keyword(state, keyword) {
+        return false;
+    }
+    if let Some(actual) = state.token_current().map(|token| token.text) {
+        if edit_distance_sen(keyword, actual) != 0 {
+            state.record_close_enough(keyword);
+        }
+    }
+    state.advance();
+    true
 }
 
 fn parse_pattern(state: &mut RustParserState<'_>) -> Option<RustPattern> {

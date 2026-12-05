@@ -1,7 +1,9 @@
-import 'package:syncards/utils/colors/mod.dart';
-import 'package:syncards/utils/settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:syncards/pages/settings/licenses.dart';
+import 'package:syncards/utils/colors/mod.dart';
+import 'package:syncards/utils/route.dart';
+import 'package:syncards/utils/settings.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -14,6 +16,20 @@ class SettingsScreen extends StatelessWidget {
 
     return ListView(
       children: [
+        ListTile(
+          leading: Icon(Icons.info),
+          title: const Text('About SynCards'),
+          onTap: () {},
+        ),
+
+        ListTile(
+          leading: Icon(Icons.local_police_rounded),
+          title: const Text('Licenses'),
+          onTap: () => pagePush(context, (context) => LicensesPage()),
+        ),
+
+        const Divider(thickness: 5),
+
         ListTile(
           leading: Icon(
             t.mode_() == .dark ? Icons.dark_mode : Icons.light_mode,

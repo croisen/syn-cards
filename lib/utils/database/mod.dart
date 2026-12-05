@@ -1,6 +1,6 @@
+import 'package:sqflite/sqflite.dart';
 import 'package:syncards/rust/api.dart';
 import 'package:syncards/utils/database/drill_collection.dart';
-import 'package:sqflite/sqflite.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._();

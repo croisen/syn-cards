@@ -208,6 +208,30 @@ pub enum DrillLanguage {
     SQL,
 }
 
+impl DrillLanguage {
+    #[flutter_rust_bridge::frb(sync)]
+    pub fn to_string(&self) -> String {
+        match self {
+            Self::RUST => "Rust".into(),
+            Self::SQL => "SQL".into(),
+            Self::JAVA => "Java".into(),
+        }
+    }
+
+    #[flutter_rust_bridge::frb(sync)]
+    pub fn from_string(s: String) -> Self {
+        if s.eq_ignore_ascii_case("rust") {
+            Self::RUST
+        } else if s.eq_ignore_ascii_case("sql") {
+            Self::SQL
+        } else if s.eq_ignore_ascii_case("java") {
+            Self::JAVA
+        } else {
+            Self::RUST // bout to cause major bugs if I'm not careful
+        }
+    }
+}
+
 #[flutter_rust_bridge::frb(init)]
 pub fn init_app() {
     // Default utilities - feel free to customize

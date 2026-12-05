@@ -254,30 +254,25 @@ pub(super) fn find_statement(
     }
     None
 }
+
 pub(super) fn is_if(s: &JavaStatement) -> bool {
     matches!(s, JavaStatement::If { .. })
 }
+
 pub(super) fn is_for(s: &JavaStatement) -> bool {
     matches!(s, JavaStatement::For { .. } | JavaStatement::ForEach { .. })
 }
+
 pub(super) fn is_while(s: &JavaStatement) -> bool {
     matches!(s, JavaStatement::While { .. })
 }
+
 pub(super) fn is_do(s: &JavaStatement) -> bool {
     matches!(s, JavaStatement::DoWhile { .. })
 }
+
 pub(super) fn is_switch(s: &JavaStatement) -> bool {
     matches!(s, JavaStatement::Switch { .. })
-}
-pub(super) fn first_expr(
-    statements: &[JavaStatement],
-) -> Option<&JavaExpression> {
-    statements.iter().find_map(|s| match s {
-        JavaStatement::Expression(e) => Some(e),
-        JavaStatement::LocalVariable { init: Some(e), .. }
-        | JavaStatement::Return(Some(e)) => Some(e),
-        _ => None,
-    })
 }
 
 pub(super) fn compare_expr(

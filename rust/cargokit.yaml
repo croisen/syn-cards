@@ -1,5 +1,9 @@
 cargo:
   debug:
     toolchain: nightly
+    extra_flags:
+      - --lib
   release:
     toolchain: nightly
+    extra_flags:
+      - --lib

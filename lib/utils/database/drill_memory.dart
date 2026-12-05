@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:syncards/rust/api.dart';
 
+// hack for differing int sizes
 int _sqliteInt(Object? value) => value is BigInt ? value.toInt() : value as int;
 dynamic _platformInt(int value) => kIsWeb ? BigInt.from(value) : value;
 

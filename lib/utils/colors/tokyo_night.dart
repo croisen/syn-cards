@@ -1,5 +1,5 @@
-import 'package:syncards/utils/colors/mod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:syncards/utils/colors/mod.dart';
 
 // https://colorvio.com/tokyo-night-colors
 final redDark = Color(0xfff7768e);

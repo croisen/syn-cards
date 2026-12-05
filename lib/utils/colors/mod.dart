@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:syncards/utils/colors/catupuccin.dart' as catpuccin;
 import 'package:syncards/utils/colors/dracula.dart' as dracula;
 import 'package:syncards/utils/colors/gruvbox.dart' as gruvbox;
@@ -6,7 +7,6 @@ import 'package:syncards/utils/colors/one_dark.dart' as one_dark;
 import 'package:syncards/utils/colors/solarized.dart' as solarized;
 import 'package:syncards/utils/colors/tokyo_night.dart' as tokyo_night;
 import 'package:syncards/utils/settings.dart';
-import 'package:material_ui/material_ui.dart';
 
 enum SyncardsTheme {
   catpuccin,

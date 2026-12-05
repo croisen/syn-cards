@@ -4,15 +4,9 @@ import 'package:syncards/utils/database/drill_memory.dart';
 (Map<String, Object?>, List<Map<String, Object?>>) drillCollectionToMap(
   DrillCollection c,
 ) {
-  final lang = switch (c.lang) {
-    DrillLanguage.java => 'JAVA',
-    DrillLanguage.rust => 'RUST',
-    DrillLanguage.sql => 'SQL',
-  };
-
   final map = {
     if (c.id != BigInt.zero) 'id': c.id,
-    'lang': lang,
+    'lang': c.lang.toString(),
     'name': c.name,
   };
 
@@ -27,14 +21,13 @@ DrillCollection drillCollectionFromMap(
 ) {
   final id = BigInt.from(c['id'] as num);
   final name = c['name'] as String;
-  final lang = switch (c['lang']) {
-    'JAVA' => DrillLanguage.java,
-    'RUST' => DrillLanguage.rust,
-    'SQL' => DrillLanguage.sql,
-    final value => throw FormatException('Unknown drill language: $value'),
-  };
 
   final list = m.map((m) => drillMemoryFromMap(m)).toList();
 
-  return DrillCollection(id: id, lang: lang, name: name, collection: list);
+  return DrillCollection(
+    id: id,
+    lang: DrillLanguage.fromString(s: c['lang'] as String),
+    name: name,
+    collection: list,
+  );
 }

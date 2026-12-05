@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "grace" "\0"
+            VALUE "FileDescription", "syncards" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "org.croisen.syncards" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "grace.exe" "\0"
-            VALUE "ProductName", "grace" "\0"
+            VALUE "OriginalFilename", "syncards.exe" "\0"
+            VALUE "ProductName", "syncards" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

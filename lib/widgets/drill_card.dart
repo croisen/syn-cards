@@ -1,14 +1,14 @@
 import 'dart:async';
 
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:syncards/pages/drills/drill.dart';
 import 'package:syncards/rust/api.dart';
 import 'package:syncards/utils/colors/mod.dart';
 import 'package:syncards/utils/database/mod.dart';
 import 'package:syncards/utils/route.dart';
 import 'package:syncards/utils/settings.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import 'package:sprintf/sprintf.dart';
 
 class DrillCard extends StatelessWidget {
   const DrillCard({super.key, required this.col, required this.refreshHome});

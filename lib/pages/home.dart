@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:syncards/pages/drill.dart';
+import 'package:syncards/pages/lesson.dart';
 import 'package:syncards/pages/drills/language_select.dart';
 import 'package:syncards/pages/settings.dart';
 import 'package:syncards/utils/route.dart';
@@ -21,7 +22,12 @@ class _HomeScreen extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('SynCards')),
-      body: (page == 0) ? DrillsScreen(key: _key) : const SettingsScreen(),
+      body: switch (page) {
+        0 => DrillsScreen(key: _key),
+        1 => LessonSelect(),
+        2 => SettingsScreen(),
+        _ => DrillsScreen(key: _key),
+      },
       floatingActionButton: (page == 0)
           ? FloatingActionButton(
               onPressed: () async {
@@ -38,6 +44,10 @@ class _HomeScreen extends State<HomeScreen> {
         currentIndex: page,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.edit_document),
+            label: "Lessons",
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings),
             label: "Settings",

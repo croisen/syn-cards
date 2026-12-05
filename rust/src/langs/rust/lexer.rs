@@ -80,8 +80,6 @@ pub enum RustTokenKind {
     #[token("::")]
     #[token("->")]
     #[token("=>")]
-    #[token("..=")]
-    #[token("..")]
     #[token(".")]
     MemberAccess,
 
@@ -112,6 +110,8 @@ pub enum RustTokenKind {
     #[token("<<=")]
     #[token("=>>")]
     #[regex("=")]
+    #[token("..=")]
+    #[token("..")]
     Operators,
 
     #[token("(")]

@@ -1,3 +1,4 @@
+use crate::core::edit::{close_enough, edit_distance_sen};
 use crate::core::parser::output::ParserOutput;
 use crate::core::parser::pratt::Token2;
 use crate::core::parser::state::ParserState;
@@ -223,14 +224,14 @@ fn parse_statement(state: &mut JavaParserState<'_>) -> Option<JavaStatement> {
         if state.token_take_text_sen("}") {}
         return Some(JavaStatement::Block(nested));
     }
-    if state.token_take_text_sen("if") {
+    if take_close_keyword_before(state, "if", "(") {
         state.token_take_text_sen("(");
         let condition = JavaExpression::new(state);
         if state.token_take_text_sen(")") {}
         let then = Box::new(
             parse_statement(state).unwrap_or(JavaStatement::Block(vec![])),
         );
-        let r#else = if state.token_take_text_sen("else") {
+        let r#else = if take_close_keyword(state, "else") {
             Some(Box::new(
                 parse_statement(state).unwrap_or(JavaStatement::Block(vec![])),
             ))
@@ -239,7 +240,7 @@ fn parse_statement(state: &mut JavaParserState<'_>) -> Option<JavaStatement> {
         };
         return Some(JavaStatement::If { condition, then, r#else });
     }
-    if state.token_take_text_sen("while") {
+    if take_close_keyword_before(state, "while", "(") {
         state.token_take_text_sen("(");
         let condition = JavaExpression::new(state);
         if state.token_take_text_sen(")") {}
@@ -248,11 +249,11 @@ fn parse_statement(state: &mut JavaParserState<'_>) -> Option<JavaStatement> {
         );
         return Some(JavaStatement::While { condition, body });
     }
-    if state.token_take_text_sen("do") {
+    if take_close_keyword_before(state, "do", "{") {
         let body = Box::new(
             parse_statement(state).unwrap_or(JavaStatement::Block(vec![])),
         );
-        if state.token_take_text_sen("while") {}
+        take_close_keyword_before(state, "while", "(");
         state.token_take_text_sen("(");
         let condition = JavaExpression::new(state);
         if state.token_take_text_sen(")") {}
@@ -261,7 +262,7 @@ fn parse_statement(state: &mut JavaParserState<'_>) -> Option<JavaStatement> {
         }
         return Some(JavaStatement::DoWhile { condition, body });
     }
-    if state.token_take_text_sen("for") {
+    if take_close_keyword_before(state, "for", "(") {
         state.token_take_text_sen("(");
         if state.token_kind() == Some(&JavaTokenKind::Identifier)
             && state.token_peek_at_kind(1) == Some(&JavaTokenKind::Identifier)
@@ -306,7 +307,7 @@ fn parse_statement(state: &mut JavaParserState<'_>) -> Option<JavaStatement> {
         );
         return Some(JavaStatement::For { init, condition, update, body });
     }
-    if state.token_take_text_sen("switch") {
+    if take_close_keyword_before(state, "switch", "(") {
         state.token_take_text_sen("(");
         let selector = JavaExpression::new(state);
         if state.token_take_text_sen(")") {}
@@ -314,9 +315,14 @@ fn parse_statement(state: &mut JavaParserState<'_>) -> Option<JavaStatement> {
         let mut cases = Vec::new();
         let mut default = Vec::new();
         while state.not_at_end() && !state.token_eat_text_sen("}") {
-            let is_default = state.token_eat_text_sen("default");
-            if is_default || state.token_eat_text_sen("case") {
-                state.advance();
+            let is_default = eat_close_keyword(state, "default");
+            let is_case = !is_default && eat_close_keyword(state, "case");
+            if is_default || is_case {
+                if is_default {
+                    take_close_keyword(state, "default");
+                } else {
+                    take_close_keyword(state, "case");
+                }
                 let label = if is_default {
                     Token2::default()
                 } else {
@@ -328,7 +334,9 @@ fn parse_statement(state: &mut JavaParserState<'_>) -> Option<JavaStatement> {
                 if state.token_take_text_sen(":") {}
                 let mut body = Vec::new();
                 while state.not_at_end()
-                    && !state.token_eat_texts_sen(&["case", "default", "}"])
+                    && !eat_close_keyword(state, "case")
+                    && !eat_close_keyword(state, "default")
+                    && !state.token_eat_text_sen("}")
                 {
                     if let Some(statement) = parse_statement(state) {
                         body.push(statement);
@@ -420,4 +428,36 @@ fn collect_path(state: &mut JavaParserState<'_>, end: &str) -> Vec<Token2> {
         state.advance();
     }
     path
+}
+
+fn eat_close_keyword(state: &mut JavaParserState<'_>, keyword: &str) -> bool {
+    let Some(actual) = state.token_current().map(|token| token.text) else {
+        return false;
+    };
+    close_enough(keyword, edit_distance_sen(keyword, actual))
+}
+
+fn take_close_keyword(state: &mut JavaParserState<'_>, keyword: &str) -> bool {
+    if !eat_close_keyword(state, keyword) {
+        return false;
+    }
+    if let Some(actual) = state.token_current().map(|token| token.text) {
+        if edit_distance_sen(keyword, actual) != 0 {
+            state.record_close_enough(keyword);
+        }
+    }
+    state.advance();
+    true
+}
+
+fn take_close_keyword_before(
+    state: &mut JavaParserState<'_>,
+    keyword: &str,
+    following: &str,
+) -> bool {
+    let followed_by_expected_token = state
+        .tokens
+        .get(state.index + 1)
+        .is_some_and(|token| token.text == following);
+    followed_by_expected_token && take_close_keyword(state, keyword)
 }

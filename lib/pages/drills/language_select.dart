@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:syncards/pages/drills/drill_create.dart';
+import 'package:syncards/utils/fonticons/devicon.dart';
 import 'package:syncards/utils/route.dart';
 
 class LanguageSelect extends StatelessWidget {
@@ -23,7 +24,7 @@ class LanguageSelect extends StatelessWidget {
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.code),
+            leading: const Icon(DevIcons.rustOriginal),
             title: const Text('Rust'),
             subtitle: const Text('Available'),
             trailing: const Icon(Icons.chevron_right),
@@ -36,7 +37,7 @@ class LanguageSelect extends StatelessWidget {
           ),
           const Divider(),
           ListTile(
-            leading: const Icon(Icons.storage),
+            leading: const Icon(DevIcons.sqlitePlain),
             title: const Text('SQL'),
             subtitle: const Text('Available'),
             trailing: const Icon(Icons.chevron_right),
@@ -49,7 +50,7 @@ class LanguageSelect extends StatelessWidget {
           ),
           const Divider(),
           ListTile(
-            leading: const Icon(Icons.code),
+            leading: const Icon(DevIcons.javaPlain),
             title: const Text('Java'),
             subtitle: const Text('Available'),
             trailing: const Icon(Icons.chevron_right),
