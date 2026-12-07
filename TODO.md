@@ -65,43 +65,44 @@
 
 ## After Defense
 
-- [ ] Add lessons in the home screen
-  - [ ] Java
-    - [ ] Do While
-    - [ ] For Loop
-    - [ ] Functions
-    - [ ] If Statements
-    - [ ] Switch Case
-    - [ ] Variable Declaration
-    - [ ] While Loop
-  - [ ] Rust
-    - [ ] For Loop
-    - [ ] Functions
-    - [ ] If Statements
-    - [ ] Loop (infinite)
-    - [ ] Switch Case
-    - [ ] Variable Declaration
-    - [ ] While Loop
-  - [ ] SQL
-- [ ] Add a box where one can see the expected output of the code (maybe to help
+- [x] Add lessons in the home screen
+  - [x] Java
+    - [x] Do While
+    - [x] For Loop
+    - [x] Functions
+    - [x] If Statements
+    - [x] Switch Case
+    - [x] Variable Declaration
+    - [x] While Loop
+  - [x] Rust
+    - [x] For Loop
+    - [x] Functions
+    - [x] If Statements
+    - [x] Loop (infinite)
+    - [x] Switch Case
+    - [x] Variable Declaration
+    - [x] While Loop
+  - [x] SQL
+- [x] Add a box where one can see the expected output of the code (maybe to help
       visualize what happens? but it was suggested we add it)
-  - [ ] Java
-    - [ ] Do While
-    - [ ] For Loop
-    - [ ] Functions
-    - [ ] If Statements
-    - [ ] Switch Case
-    - [ ] Variable Declaration
-    - [ ] While Loop
-  - [ ] Rust
-    - [ ] For Loop
-    - [ ] Functions
-    - [ ] If Statements
-    - [ ] Loop (infinite)
-    - [ ] Switch Case
-    - [ ] Variable Declaration
-    - [ ] While Loop
-  - [ ] SQL
+  - How to do this in portrait?
+  - [x] Java
+    - [x] Do While
+    - [x] For Loop
+    - [x] Functions
+    - [x] If Statements
+    - [x] Switch Case
+    - [x] Variable Declaration
+    - [x] While Loop
+  - [x] Rust
+    - [x] For Loop
+    - [x] Functions
+    - [x] If Statements
+    - [x] Loop (infinite)
+    - [x] Switch Case
+    - [x] Variable Declaration
+    - [x] While Loop
+  - [x] SQL
 
 ## For the future and beyond
 

@@ -24,8 +24,8 @@ class _HomeScreen extends State<HomeScreen> {
       appBar: AppBar(title: const Text('SynCards')),
       body: switch (page) {
         0 => DrillsScreen(key: _key),
-        1 => LessonSelect(),
-        2 => SettingsScreen(),
+        1 => const LessonSelect(),
+        2 => const SettingsScreen(),
         _ => DrillsScreen(key: _key),
       },
       floatingActionButton: (page == 0)
@@ -43,14 +43,14 @@ class _HomeScreen extends State<HomeScreen> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: page,
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(
             icon: Icon(Icons.edit_document),
-            label: "Lessons",
+            label: 'Lessons',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings),
-            label: "Settings",
+            label: 'Settings',
           ),
         ],
         onTap: (v) => setState(() => page = v),

@@ -38,7 +38,7 @@ class DrillCard extends StatelessWidget {
     }
 
     return ExpansionTile(
-      tilePadding: .all(10),
+      tilePadding: const .all(10),
       title: Column(
         crossAxisAlignment: .start,
         children: [
@@ -82,7 +82,7 @@ class DrillCard extends StatelessWidget {
       children: col.collection.map((c) {
         double retrieve = c.retrievability(now: now) * 100.0;
         final retain = c.lastReview != null
-            ? sprintf("%3.2f%%", [retrieve])
+            ? sprintf('%3.2f%%', [retrieve])
             : 'Unreviewed';
         retrieve = c.lastReview != null ? retrieve / 100 : 1;
 
@@ -101,7 +101,7 @@ class DrillCard extends StatelessWidget {
 
         return Card(
           child: ListTile(
-            contentPadding: .symmetric(vertical: 2, horizontal: 10),
+            contentPadding: const .symmetric(vertical: 2, horizontal: 10),
             title: Row(
               mainAxisAlignment: .spaceBetween,
               children: [Text(c.concept), Text(retain)],

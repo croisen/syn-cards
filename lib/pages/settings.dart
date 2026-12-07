@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:syncards/pages/settings/about.dart';
 import 'package:syncards/pages/settings/licenses.dart';
 import 'package:syncards/utils/colors/mod.dart';
 import 'package:syncards/utils/route.dart';
@@ -17,15 +18,15 @@ class SettingsScreen extends StatelessWidget {
     return ListView(
       children: [
         ListTile(
-          leading: Icon(Icons.info),
+          leading: const Icon(Icons.info),
           title: const Text('About SynCards'),
-          onTap: () {},
+          onTap: () => pagePush(context, (context) => const AboutPage()),
         ),
 
         ListTile(
-          leading: Icon(Icons.local_police_rounded),
+          leading: const Icon(Icons.local_police_rounded),
           title: const Text('Licenses'),
-          onTap: () => pagePush(context, (context) => LicensesPage()),
+          onTap: () => pagePush(context, (context) => const LicensesPage()),
         ),
 
         const Divider(thickness: 5),
@@ -61,7 +62,7 @@ class SettingsScreen extends StatelessWidget {
               shape: BoxShape.circle,
             ),
           ),
-          title: Text('Accent Color'),
+          title: const Text('Accent Color'),
         ),
         Padding(
           padding: const .symmetric(horizontal: 16, vertical: 8),

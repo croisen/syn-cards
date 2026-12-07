@@ -2,14 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:syncards/utils/licenses.g.dart' as l;
 import 'package:syncards/utils/route.dart';
 
+final licenses = [l.thisPackage, ...l.dependencies];
+
 class LicensesPage extends StatelessWidget {
-  LicensesPage({super.key});
-  final licenses = [l.thisPackage, ...l.dependencies];
+  const LicensesPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Center(child: Text('Licenses'))),
+      appBar: AppBar(title: const Center(child: Text('Licenses'))),
       body: ListView.builder(
         itemCount: licenses.length,
         itemBuilder: (ctx, i) {
@@ -20,7 +21,7 @@ class LicensesPage extends StatelessWidget {
               borderRadius: BorderRadius.circular(12.0),
             ),
             child: ListTile(
-              contentPadding: .all(15),
+              contentPadding: const .all(15),
               title: package.version != null
                   ? Text('${package.name} v${package.version}')
                   : Text(package.name),
@@ -30,10 +31,10 @@ class LicensesPage extends StatelessWidget {
                 children: [
                   package.spdxIdentifiers.isNotEmpty
                       ? Text('${package.spdxIdentifiers}')
-                      : Text('No licenses found'),
+                      : const Text('No licenses found'),
                   package.description.isNotEmpty
                       ? Text(package.description, textAlign: .justify)
-                      : Text('No description found'),
+                      : const Text('No description found'),
                 ],
               ),
               onTap: () =>
@@ -62,7 +63,7 @@ class _LicensePage extends StatelessWidget {
         title: Center(child: Text(p.name)),
       ),
       body: SingleChildScrollView(
-        padding: .all(16),
+        padding: const .all(16),
         child: Column(children: [Text(p.license ?? 'No license')]),
       ),
     );

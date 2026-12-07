@@ -107,6 +107,7 @@ pub struct SqlDrill {
     pub concept: SqlConcept,
     pub conditions: Vec<(bool, String)>,
     pub answer: String,
+    pub expected_output: String,
     pub ident_level: usize,
 }
 
@@ -121,6 +122,7 @@ impl SqlDrill {
             concept: SqlConcept::from_string(concept),
             conditions,
             answer,
+            expected_output: String::new(),
             ident_level: 0,
         }
     }
@@ -161,6 +163,28 @@ impl SqlDrill {
         self.indent();
         self.answer.push_str(line);
         self.answer.push('\n');
+    }
+
+    fn set_expected_table(&mut self, columns: &[&str]) {
+        let widths = columns.iter().map(|column| column.len().max(3));
+        let widths = widths.collect::<Vec<_>>();
+        let header = columns
+            .iter()
+            .zip(&widths)
+            .map(|(column, width)| format!("| {column:<width$} "))
+            .collect::<String>()
+            + "|\n";
+        let separator = widths
+            .iter()
+            .map(|width| format!("| {} ", "-".repeat(*width)))
+            .collect::<String>()
+            + "|\n";
+        let empty_row = widths
+            .iter()
+            .map(|width| format!("| {:width$} ", ""))
+            .collect::<String>()
+            + "|\n";
+        self.expected_output = format!("{header}{separator}{empty_row}");
     }
 
     fn create_table(&mut self, table: &str, columns: Vec<&str>) {
@@ -258,6 +282,7 @@ impl SqlDrill {
     }
 
     fn select(&mut self, columns: Vec<&str>, table: &str) {
+        self.set_expected_table(&columns);
         self.push_line(&format!("SELECT {}", columns.join(", ")));
         self.push_line(&format!("FROM {table};"));
 
@@ -555,6 +580,7 @@ fn sql_where() -> SqlDrill {
     drill.new_condition("Read the rows from students".to_string());
 
     drill.where_clause(vec![(column.into(), operator.into(), value)]);
+    drill.set_expected_table(&["*"]);
 
     drill
 }
@@ -571,6 +597,7 @@ fn sql_order_by() -> SqlDrill {
     drill.new_condition("Select all columns".to_string());
     drill.new_condition("Read the rows from students".to_string());
     drill.order_by(vec![(column.into(), direction.into())]);
+    drill.set_expected_table(&["*"]);
 
     drill
 }
@@ -585,6 +612,7 @@ fn sql_group_by() -> SqlDrill {
     drill.new_condition("Count the enrollments using COUNT(*)");
     drill.new_condition("Read the rows from enrollments");
     drill.group_by(vec!["course_id"]);
+    drill.set_expected_table(&["course_id", "COUNT(*)"]);
 
     drill
 }
@@ -604,6 +632,7 @@ fn sql_having() -> SqlDrill {
     drill.new_condition("Read the rows from enrollments");
     drill.new_condition("Group the results by course_id");
     drill.having(vec![("COUNT(*)".into(), ">=".into(), count.to_string())]);
+    drill.set_expected_table(&["course_id", "total"]);
 
     drill
 }
@@ -617,6 +646,7 @@ fn sql_join() -> SqlDrill {
         "=".into(),
         "enrollments.student_id".into(),
     )]);
+    drill.set_expected_table(&["*"]);
 
     drill
 }
@@ -636,6 +666,7 @@ fn sql_aggregate() -> SqlDrill {
     };
 
     drill.aggregate(function, column, alias, table);
+    drill.set_expected_table(&[alias]);
 
     drill
 }

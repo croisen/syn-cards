@@ -68,6 +68,7 @@ pub struct RustDrill {
     pub concept: RustConcept,
     pub conditions: Vec<(bool, String)>,
     pub answer: String,
+    pub expected_output: String,
     pub ident_level: usize,
 }
 
@@ -82,6 +83,7 @@ impl RustDrill {
             concept: RustConcept::from_string(concept),
             conditions,
             answer,
+            expected_output: String::new(),
             ident_level: 0,
         }
     }
@@ -354,6 +356,7 @@ fn rust_variable_declaration() -> RustDrill {
             ));
 
             drill.print(var);
+            drill.expected_output = format!("{val}\n");
         }
         1 => {
             // Mutable variable
@@ -367,6 +370,7 @@ fn rust_variable_declaration() -> RustDrill {
             ));
 
             drill.print(var);
+            drill.expected_output = format!("{val}\n");
 
             // Reassign
             let val = random_range(63..1412);
@@ -376,6 +380,7 @@ fn rust_variable_declaration() -> RustDrill {
             drill.new_condition(format!("Reassign {var} to {val}"));
 
             drill.print(var);
+            drill.expected_output = format!("{val}\n{val}\n");
         }
         2 => {
             let var = generic_varname2();
@@ -388,6 +393,7 @@ fn rust_variable_declaration() -> RustDrill {
             ));
 
             drill.print(var);
+            drill.expected_output = format!("{val:.2}\n");
         }
         _ => unreachable!(),
     }
@@ -440,6 +446,7 @@ fn rust_for_loop() -> RustDrill {
     drill.print(var);
 
     drill.close_for_loop();
+    drill.expected_output = (start..stop).map(|n| format!("{n}\n")).collect();
 
     drill.close_main();
 
@@ -466,6 +473,7 @@ fn rust_while_loop() -> RustDrill {
     drill.new_condition(format!("Increment {var} by 1"));
 
     drill.close_while_loop();
+    drill.expected_output = (0..stop).map(|n| format!("{n}\n")).collect();
 
     drill.close_main();
 
@@ -489,6 +497,7 @@ fn rust_loop() -> RustDrill {
     drill.new_condition("Exit the loop using break");
 
     drill.close_loop();
+    drill.expected_output = "Hello, Rust!\n".into();
 
     drill.close_main();
 
@@ -538,6 +547,7 @@ fn rust_match_statement() -> RustDrill {
     drill.close_match_statement();
 
     drill.close_main();
+    drill.expected_output = "Tuesday\n".into();
 
     drill
 }
@@ -568,6 +578,7 @@ fn rust_function_declaration() -> RustDrill {
     drill.print("result");
 
     drill.close_main();
+    drill.expected_output = "8\n".into();
 
     drill
 }

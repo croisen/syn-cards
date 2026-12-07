@@ -68,6 +68,7 @@ pub struct JavaDrill {
     pub concept: JavaConcept,
     pub conditions: Vec<(bool, String)>,
     pub answer: String,
+    pub expected_output: String,
     pub ident_level: usize,
 }
 
@@ -82,6 +83,7 @@ impl JavaDrill {
             concept: JavaConcept::from_string(concept),
             conditions,
             answer,
+            expected_output: String::new(),
             ident_level: 0,
         }
     }
@@ -353,6 +355,7 @@ fn java_variable_declaration() -> JavaDrill {
     ));
 
     drill.print(name);
+    drill.expected_output = format!("{}\n", value.trim_matches('"'));
 
     drill.close_main();
     drill.close_class();
@@ -403,6 +406,18 @@ fn java_for_loop() -> JavaDrill {
     drill.print(var);
 
     drill.close_for_loop();
+    let stop = stop.parse::<i32>().unwrap_or_default();
+    drill.expected_output = if comp.contains('>') {
+        let start = if comp == ">" || comp == ">=" { stop } else { 0 };
+        integer_loop_output(
+            start,
+            comp,
+            if start == stop { 0 } else { stop },
+            if comp == ">" || comp == ">=" { -1 } else { 1 },
+        )
+    } else {
+        integer_loop_output(0, comp, stop, 1)
+    };
 
     drill.close_main();
     drill.close_class();
@@ -443,6 +458,11 @@ fn java_do_while_loop() -> JavaDrill {
     }
 
     drill.close_do_while_loop(var, comp, &stop);
+    drill.expected_output = if comp.contains('>') {
+        integer_do_while_output(stop.parse().unwrap_or_default(), comp, 0, -1)
+    } else {
+        integer_do_while_output(0, comp, stop.parse().unwrap_or_default(), 1)
+    };
 
     drill.close_main();
     drill.close_class();
@@ -477,6 +497,11 @@ fn java_while_loop() -> JavaDrill {
     }
 
     drill.close_while_loop();
+    drill.expected_output = if comp.contains('>') {
+        integer_loop_output(stop.parse().unwrap_or_default(), comp, 0, -1)
+    } else {
+        integer_loop_output(0, comp, stop.parse().unwrap_or_default(), 1)
+    };
     drill.close_main();
     drill.close_class();
 
@@ -516,6 +541,7 @@ fn java_switch_statement() -> JavaDrill {
     drill.close_case();
 
     drill.close_switch_statement();
+    drill.expected_output = "Tuesday\n".into();
 
     drill.close_main();
     drill.close_class();
@@ -551,6 +577,61 @@ fn java_function_declaration() -> JavaDrill {
 
     drill.close_main();
     drill.close_class();
+    drill.expected_output = "8\n".into();
 
     drill
+}
+
+fn integer_loop_output(
+    start: i32,
+    operator: &str,
+    stop: i32,
+    step: i32,
+) -> String {
+    let mut value = start;
+    let mut output = String::new();
+    for _ in 0..1000 {
+        let continues = match operator {
+            "<" => value < stop,
+            "<=" => value <= stop,
+            ">" => value > stop,
+            ">=" => value >= stop,
+            "==" => value == stop,
+            "!=" => value != stop,
+            _ => false,
+        };
+        if !continues {
+            break;
+        }
+        output.push_str(&format!("{value}\n"));
+        value += step;
+    }
+    output
+}
+
+fn integer_do_while_output(
+    start: i32,
+    operator: &str,
+    stop: i32,
+    step: i32,
+) -> String {
+    let mut value = start;
+    let mut output = String::new();
+    for _ in 0..1000 {
+        output.push_str(&format!("{value}\n"));
+        value += step;
+        let continues = match operator {
+            "<" => value < stop,
+            "<=" => value <= stop,
+            ">" => value > stop,
+            ">=" => value >= stop,
+            "==" => value == stop,
+            "!=" => value != stop,
+            _ => false,
+        };
+        if !continues {
+            break;
+        }
+    }
+    output
 }

@@ -61,7 +61,7 @@ class _DrillsScreen extends State<DrillsScreen> {
         return RefreshIndicator(
           onRefresh: refresh,
           child: ListView.separated(
-            padding: .symmetric(vertical: 5, horizontal: 10),
+            padding: const .symmetric(vertical: 5, horizontal: 10),
             itemCount: collections.length,
             itemBuilder: (context, idx) {
               final col = collections[idx];

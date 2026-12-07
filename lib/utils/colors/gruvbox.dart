@@ -3,25 +3,25 @@ import 'package:syncards/utils/colors/mod.dart';
 
 // https://github.com/morhetz/gruvbox
 
-final redDark = Color(0xffcc241d);
-final yellowDark = Color(0xffd79921);
-final greenDark = Color(0xff98971a);
-final blueDark = Color(0xff458588);
-final violetDark = Color(0xffb16286);
+final redDark = const Color(0xffcc241d);
+final yellowDark = const Color(0xffd79921);
+final greenDark = const Color(0xff98971a);
+final blueDark = const Color(0xff458588);
+final violetDark = const Color(0xffb16286);
 
-final baseDark = Color(0xff1d2021);
-final surfaceDark = Color(0xff282828);
-final onSurfaceDark = Color(0xfffbf1c7);
+final baseDark = const Color(0xff1d2021);
+final surfaceDark = const Color(0xff282828);
+final onSurfaceDark = const Color(0xfffbf1c7);
 
-final redLight = Color(0xff9d0006);
-final yellowLight = Color(0xffb57614);
-final greenLight = Color(0xff79740e);
-final blueLight = Color(0xff076678);
-final violetLight = Color(0xff8f3f71);
+final redLight = const Color(0xff9d0006);
+final yellowLight = const Color(0xffb57614);
+final greenLight = const Color(0xff79740e);
+final blueLight = const Color(0xff076678);
+final violetLight = const Color(0xff8f3f71);
 
-final baseLight = Color(0xfff9f5d7);
-final surfaceLight = Color(0xfffbf1c7);
-final onSurfaceLight = Color(0xff282828);
+final baseLight = const Color(0xfff9f5d7);
+final surfaceLight = const Color(0xfffbf1c7);
+final onSurfaceLight = const Color(0xff282828);
 
 Color color(Brightness mode, SyncardsColor color) {
   return switch (color) {

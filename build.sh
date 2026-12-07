@@ -24,7 +24,7 @@ trap __croi_exit SIGINT
 case "${1:-}" in
     "linux")
         "${SCRIPT}" icon
-        "${SCRIPT}" licenses
+        # "${SCRIPT}" licenses
         "${SCRIPT}" generate
         flutter build linux --release --verbose
         if ! [ -f "${SCRIPT_PATH}/built/appimagetool-x86_64.AppImage" ]; then
@@ -47,7 +47,7 @@ case "${1:-}" in
         ;;
     "web")
         "${SCRIPT}" icon
-        "${SCRIPT}" licenses
+        # "${SCRIPT}" licenses
         "${SCRIPT}" generate-web
         rm -rf ${SCRIPT_PATH}/docs/
         flutter build web \
@@ -62,7 +62,7 @@ case "${1:-}" in
         ;;
     "apk")
         "${SCRIPT}" icon
-        "${SCRIPT}" licenses
+        # "${SCRIPT}" licenses
         "${SCRIPT}" generate
         flutter build apk \
             --release \
@@ -75,7 +75,7 @@ case "${1:-}" in
         "${SCRIPT}" sign
         ;;
     "run")
-        "${SCRIPT}" licenses
+        # "${SCRIPT}" licenses
         "${SCRIPT}" generate
         flutter run --verbose
         ;;

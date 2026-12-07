@@ -3,25 +3,25 @@ import 'package:syncards/utils/colors/mod.dart';
 
 // https://catppuccin.com/palette/
 
-final redDark = Color(0xfff38ba8);
-final yellowDark = Color(0xfff9e2af);
-final greenDark = Color(0xffa6e3a1);
-final blueDark = Color(0xff89b4fa);
-final violetDark = Color(0xffcba6f7);
+final redDark = const Color(0xfff38ba8);
+final yellowDark = const Color(0xfff9e2af);
+final greenDark = const Color(0xffa6e3a1);
+final blueDark = const Color(0xff89b4fa);
+final violetDark = const Color(0xffcba6f7);
 
-final baseDark = Color(0xff1e1e2e);
-final surfaceDark = Color(0xff313244);
-final onSurfaceDark = Color(0xffcdd6f4);
+final baseDark = const Color(0xff1e1e2e);
+final surfaceDark = const Color(0xff313244);
+final onSurfaceDark = const Color(0xffcdd6f4);
 
-final redLight = Color(0xffd20f39);
-final yellowLight = Color(0xffdf8e1d);
-final greenLight = Color(0xff40a02b);
-final blueLight = Color(0xff1e66f5);
-final violetLight = Color(0xff8839ef);
+final redLight = const Color(0xffd20f39);
+final yellowLight = const Color(0xffdf8e1d);
+final greenLight = const Color(0xff40a02b);
+final blueLight = const Color(0xff1e66f5);
+final violetLight = const Color(0xff8839ef);
 
-final baseLight = Color(0xffeff1f5);
-final surfaceLight = Color(0xffccd0da);
-final onSurfaceLight = Color(0xff4f4f8d);
+final baseLight = const Color(0xffeff1f5);
+final surfaceLight = const Color(0xffccd0da);
+final onSurfaceLight = const Color(0xff4f4f8d);
 
 Color color(Brightness mode, SyncardsColor color) {
   return switch (color) {

@@ -3,6 +3,9 @@ import 'package:syncards/rust/api.dart';
 import 'package:syncards/rust/api/java.dart';
 import 'package:syncards/rust/api/rust.dart';
 import 'package:syncards/rust/api/sql.dart';
+import 'package:syncards/pages/lessons/java/mod.dart';
+import 'package:syncards/pages/lessons/rust/mod.dart';
+import 'package:syncards/pages/lessons/sql/mod.dart';
 import 'package:syncards/utils/fonticons/devicon.dart';
 import 'package:syncards/utils/route.dart';
 
@@ -54,9 +57,9 @@ class LessonSelect extends StatelessWidget {
 class LessonScreen extends StatelessWidget {
   LessonScreen({super.key, required this.lang})
     : concepts = switch (lang) {
-        .rust => RustConcept.values.map((e) => (e.toString(), null)).toList(),
-        .sql => SqlConcept.values.map((e) => (e.toString(), null)).toList(),
-        .java => JavaConcept.values.map((e) => (e.toString(), null)).toList(),
+        .rust => RustConcept.values.map((e) => e.toString()).toList(),
+        .sql => SqlConcept.values.map((e) => e.toString()).toList(),
+        .java => JavaConcept.values.map((e) => e.toString()).toList(),
       },
 
       icon = switch (lang) {
@@ -66,7 +69,7 @@ class LessonScreen extends StatelessWidget {
       };
 
   final DrillLanguage lang;
-  final List<(String, Null)> concepts;
+  final List<String> concepts;
   final IconData icon;
 
   @override
@@ -74,10 +77,22 @@ class LessonScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('Lessons - $lang')),
       body: ListView.separated(
-        padding: .symmetric(vertical: 5, horizontal: 10),
+        padding: const .symmetric(vertical: 5, horizontal: 10),
         itemCount: concepts.length,
-        itemBuilder: (context, idx) =>
-            ListTile(leading: Icon(icon), title: Text(concepts[idx].$1)),
+        itemBuilder: (context, idx) => ListTile(
+          leading: Icon(icon),
+          title: Text(concepts[idx]),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () {
+            final concept = concepts[idx];
+            final page = switch (lang) {
+              .rust => RustLesson(concept: concept),
+              .java => JavaLesson(concept: concept),
+              .sql => SQLLesson(concept: concept),
+            };
+            pagePush(context, (context) => page);
+          },
+        ),
         separatorBuilder: (context, _) => const SizedBox(height: 20),
       ),
     );

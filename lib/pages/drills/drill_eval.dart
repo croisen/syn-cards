@@ -107,7 +107,7 @@ class _DrillEval extends State<DrillEval> {
               ),
             );
           },
-          child: Icon(Icons.add),
+          child: const Icon(Icons.add),
         ),
         body: Stack(
           fit: .expand,
@@ -129,7 +129,7 @@ class _DrillEval extends State<DrillEval> {
 
                   const Divider(),
 
-                  Text('Conditions'),
+                  const Text('Conditions'),
                   ...conditions.map(
                     (a) => a.$1
                         ? Text(
@@ -147,7 +147,7 @@ class _DrillEval extends State<DrillEval> {
                   ),
 
                   const Divider(),
-                  Text('Diagnostics'),
+                  const Text('Diagnostics'),
                   ...diagnostics.d.map(
                     (d) => Text(
                       d.toString(),
@@ -171,7 +171,7 @@ class _DrillEval extends State<DrillEval> {
                     onPressed: () => pagePush(
                       context,
                       (context) => CodeViewScreen(
-                        title: "Your Answer",
+                        title: 'Your Answer',
                         lang: widget.col.lang,
                         code: widget.userAnswer,
                         d: diagnostics.d,
@@ -188,7 +188,7 @@ class _DrillEval extends State<DrillEval> {
                     onPressed: () => pagePush(
                       context,
                       (context) => CodeViewScreen(
-                        title: "Expected Answer",
+                        title: 'Expected Answer',
                         lang: widget.col.lang,
                         code: correctAnswer,
                         d: [],

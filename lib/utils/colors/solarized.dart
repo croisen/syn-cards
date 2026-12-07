@@ -3,19 +3,19 @@ import 'package:syncards/utils/colors/mod.dart';
 
 // https://pensieve.swijaya.me/solarized-selenized-cheatsheet
 
-final redDark = Color(0xffe0332e);
-final yellowDark = Color(0xffbb8801);
-final greenDark = Color(0xff8d9800);
-final blueDark = Color(0xff008dd1);
-final violetDark = Color(0xff5c73c4);
+final redDark = const Color(0xffe0332e);
+final yellowDark = const Color(0xffbb8801);
+final greenDark = const Color(0xff8d9800);
+final blueDark = const Color(0xff008dd1);
+final violetDark = const Color(0xff5c73c4);
 
-final baseDark = Color(0xff002b36);
-final surfaceDark = Color(0xff003641);
-final onSurfaceDark = Color(0xfffff6e3);
+final baseDark = const Color(0xff002b36);
+final surfaceDark = const Color(0xff003641);
+final onSurfaceDark = const Color(0xfffff6e3);
 
-final baseLight = Color(0xfff0e7d5);
-final surfaceLight = Color(0xfffff6e3);
-final onSurfaceLight = Color(0xff003641);
+final baseLight = const Color(0xfff0e7d5);
+final surfaceLight = const Color(0xfffff6e3);
+final onSurfaceLight = const Color(0xff003641);
 
 Color color(Brightness mode, SyncardsColor color) {
   return switch (color) {

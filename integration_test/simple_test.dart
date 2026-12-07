@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grace/rust/frb_generated.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:syncards/rust/frb_generated.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

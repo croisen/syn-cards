@@ -3,25 +3,25 @@ import 'package:syncards/utils/colors/mod.dart';
 
 // https://www.nordtheme.com/docs/colors-and-palettes
 
-final redDark = Color(0xffbf616a);
-final yellowDark = Color(0xffebcb8b);
-final greenDark = Color(0xffaebe8c);
-final blueDark = Color(0xff88c0d0);
-final violetDark = Color(0xffb48ead);
+final redDark = const Color(0xffbf616a);
+final yellowDark = const Color(0xffebcb8b);
+final greenDark = const Color(0xffaebe8c);
+final blueDark = const Color(0xff88c0d0);
+final violetDark = const Color(0xffb48ead);
 
-final baseDark = Color(0xff2e3440);
-final surfaceDark = Color(0xff3b4252);
-final onSurfaceDark = Color(0xffeceff4);
+final baseDark = const Color(0xff2e3440);
+final surfaceDark = const Color(0xff3b4252);
+final onSurfaceDark = const Color(0xffeceff4);
 
-final redLight = Color(0xffbf616a);
-final yellowLight = Color(0xffebcb8b);
-final greenLight = Color(0xffaebe8c);
-final blueLight = Color(0xff5e81ac);
-final violetLight = Color(0xffb48ead);
+final redLight = const Color(0xffbf616a);
+final yellowLight = const Color(0xffebcb8b);
+final greenLight = const Color(0xffaebe8c);
+final blueLight = const Color(0xff5e81ac);
+final violetLight = const Color(0xffb48ead);
 
-final baseLight = Color(0xffd8dee9);
-final surfaceLight = Color(0xffeceff4);
-final onSurfaceLight = Color(0xff3b4252);
+final baseLight = const Color(0xffd8dee9);
+final surfaceLight = const Color(0xffeceff4);
+final onSurfaceLight = const Color(0xff3b4252);
 
 Color color(Brightness mode, SyncardsColor color) {
   return switch (color) {
